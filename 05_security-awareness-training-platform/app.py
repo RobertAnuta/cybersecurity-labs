@@ -10,6 +10,20 @@ app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///training.db"
 db.init_app(app)
 
 
+# Configuration per module: which template to render and which answers are correct.
+# When you add a new module, add one entry here, matching its module_id in the database.
+MODULE_CONFIG = {
+    1: {
+        "template": "module.html",
+        "correct_answers": {"q1": "b", "q2": "true", "q3": "report"},
+    },
+    2: {
+        "template": "module_02.html",
+        "correct_answers": {"q1": "c", "q2": "false", "q3": "b"},
+    },
+}
+
+
 @app.route("/login", methods=["GET", "POST"])
 def login():
     if request.method == "POST":
@@ -62,14 +76,17 @@ def module_page(module_id):
         return redirect(url_for("login"))
 
     module = Module.query.get_or_404(module_id)
+    config = MODULE_CONFIG.get(module_id)
+
+    if config is None:
+        return "This module has no content configured yet.", 404
+
     result = None
 
     if request.method == "POST":
-        correct_answers = {"q1": "b", "q2": "true", "q3": "report"}
+        correct_answers = config["correct_answers"]
         submitted_answers = {
-            "q1": request.form.get("q1"),
-            "q2": request.form.get("q2"),
-            "q3": request.form.get("q3"),
+            key: request.form.get(key) for key in correct_answers
         }
 
         score = sum(
@@ -96,9 +113,9 @@ def module_page(module_id):
             db.session.add(completion)
 
         db.session.commit()
-        result = {"score": score, "total": 3, "passed": passed}
+        result = {"score": score, "total": len(correct_answers), "passed": passed}
 
-    return render_template("module.html", module=module, result=result)
+    return render_template(config["template"], module=module, result=result)
 
 
 if __name__ == "__main__":

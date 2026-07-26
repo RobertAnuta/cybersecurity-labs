@@ -20,5 +20,12 @@ with app.app_context():
         )
         db.session.add(module_1)
 
+    if not Module.query.filter_by(title="Data Classification & Handling").first():
+        module_2 = Module(
+            title="Data Classification & Handling",
+            compliance_mapping="ISO A.5.12, A.8.10",
+        )
+        db.session.add(module_2)
+
     db.session.commit()
     print("Database seeded. Test login: testuser / Test1234")
