@@ -27,5 +27,12 @@ with app.app_context():
         )
         db.session.add(module_2)
 
+    if not Module.query.filter_by(title="Principle of Least Privilege").first():
+        module_3 = Module(
+            title="Principle of Least Privilege",
+            compliance_mapping="NIST PR.AC, ISO A.8.2",
+        )
+        db.session.add(module_3)
+
     db.session.commit()
     print("Database seeded. Test login: testuser / Test1234")

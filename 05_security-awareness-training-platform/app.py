@@ -21,6 +21,10 @@ MODULE_CONFIG = {
         "template": "module_02.html",
         "correct_answers": {"q1": "c", "q2": "false", "q3": "b"},
     },
+    3: {
+        "template": "module_03.html",
+        "correct_answers": {"q1": "b", "q2": "false", "q3": "b"},
+    },
 }
 
 

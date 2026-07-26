@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ module.title }} - Security Awareness Training</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="dashboard-body">
+    <div class="presentation-box">
+        <div class="presentation-header">
+            <span class="compliance-tag">{{ module.compliance_mapping }}</span>
+            <a href="{{ url_for('dashboard') }}" class="logout-link">Back to dashboard</a>
+        </div>
+
+        <h1>{{ module.title }}</h1>
+
+        <div class="slide-dots">
+            <span class="dot active" data-dot="1"></span>
+            <span class="dot" data-dot="2"></span>
+            <span class="dot" data-dot="3"></span>
+            <span class="dot" data-dot="4"></span>
+        </div>
+
+        <!-- Slide 1: Objectives -->
+        <div class="slide active" data-slide="1">
+            <h2>Learning Objectives</h2>
+            <ul class="objectives-list">
+                <li>Explain the Principle of Least Privilege in plain terms</li>
+                <li>Recognize situations where access requests exceed what is actually needed</li>
+                <li>Understand why temporary or unused access should be removed</li>
+                <li>Identify your own responsibility in requesting and maintaining appropriate access levels</li>
+            </ul>
+        </div>
+
+        <!-- Slide 2: Content + Visual -->
+        <div class="slide" data-slide="2">
+            <h2>What is Least Privilege</h2>
+            <p>Every user, account, or system should have access to only the information and resources strictly necessary to perform its function, nothing more. It limits the damage from any single compromised account, mistake, or insider threat.</p>
+
+            <img src="{{ url_for('static', filename='images/module-03-least_privilege_comparison.png') }}"
+                 alt="Comparison between excess access and least privilege"
+                 class="module-visual"
+                 onerror="this.style.display='none'; document.getElementById('visual-fallback').style.display='block';">
+            <p id="visual-fallback" class="visual-fallback" style="display:none;">
+                Diagram placeholder: excess access with unused permissions, versus least privilege with only the access the role requires.
+            </p>
+
+            <p><strong>Signs of excess access:</strong> folders or systems you never actually use, leftover access from a finished project, or admin rights you don't need for basic tasks.</p>
+        </div>
+
+        <!-- Slide 3: Exercise -->
+        <div class="slide" data-slide="3">
+            <h2>Practical Exercise</h2>
+            <p class="exercise-intro">Answer the questions below based on what you have learned.</p>
+
+            <form method="post" action="{{ url_for('module_page', module_id=module.id) }}">
+                <div class="question">
+                    <p>1. You finish a project and no longer need access to its shared folder. What should you do?</p>
+                    <label><input type="radio" name="q1" value="a" required> Leave it, you might need it again someday</label>
+                    <label><input type="radio" name="q1" value="b"> Report it so the access can be removed</label>
+                    <label><input type="radio" name="q1" value="c"> Share it with a coworker who might need it</label>
+                </div>
+
+                <div class="question">
+                    <p>2. True or False: Requesting broader access "just in case" is good practice.</p>
+                    <label><input type="radio" name="q2" value="true" required> True</label>
+                    <label><input type="radio" name="q2" value="false"> False</label>
+                </div>
+
+                <div class="question">
+                    <p>3. A coworker asks to borrow your login to finish a task quickly. What should you do?</p>
+                    <label><input type="radio" name="q3" value="a" required> Share your password, it is faster</label>
+                    <label><input type="radio" name="q3" value="b"> Decline and suggest they request their own access</label>
+                    <label><input type="radio" name="q3" value="c"> Share it once, it is not a big deal</label>
+                </div>
+
+                <button type="submit">Submit answers</button>
+            </form>
+        </div>
+
+        <!-- Slide 4: Summary / Result -->
+        <div class="slide" data-slide="4">
+            <h2>Summary</h2>
+            <p>Least privilege limits the blast radius of any single compromised account or mistake. Every unnecessary permission is a risk with no corresponding benefit.</p>
+
+            {% if result %}
+                <div class="result-box {{ 'result-pass' if result.passed else 'result-fail' }}">
+                    <p>Score: {{ result.score }} / {{ result.total }}</p>
+                    <p>{{ "Passed" if result.passed else "Not passed, review the material and try again" }}</p>
+                </div>
+                <a href="{{ url_for('dashboard') }}" class="module-link">Back to dashboard</a>
+            {% else %}
+                <p class="visual-fallback">Complete the exercise on the previous slide to see your result here.</p>
+            {% endif %}
+        </div>
+
+        <div class="slide-nav">
+            <button type="button" id="prevBtn" onclick="changeSlide(-1)">Back</button>
+            <button type="button" id="nextBtn" onclick="changeSlide(1)">Next</button>
+        </div>
+    </div>
+
+    <script>
+        let currentSlide = {{ 4 if result else 1 }};
+        const totalSlides = 4;
+
+        function showSlide(n) {
+            document.querySelectorAll(".slide").forEach(el => el.classList.remove("active"));
+            document.querySelectorAll(".dot").forEach(el => el.classList.remove("active"));
+            document.querySelector(`.slide[data-slide="${n}"]`).classList.add("active");
+            document.querySelector(`.dot[data-dot="${n}"]`).classList.add("active");
+
+            document.getElementById("prevBtn").style.visibility = n === 1 ? "hidden" : "visible";
+            document.getElementById("nextBtn").style.visibility = n === totalSlides ? "hidden" : "visible";
+        }
+
+        function changeSlide(direction) {
+            currentSlide = Math.min(Math.max(currentSlide + direction, 1), totalSlides);
+            showSlide(currentSlide);
+        }
+
+        showSlide(currentSlide);
+    </script>
+</body>
+</html>
