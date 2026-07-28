@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ module.title }} - Security Awareness Training</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="dashboard-body">
+    <div class="presentation-box">
+        <div class="presentation-header">
+            <span class="compliance-tag">{{ module.compliance_mapping }}</span>
+            <a href="{{ url_for('dashboard') }}" class="logout-link">Back to dashboard</a>
+        </div>
+
+        <h1>{{ module.title }}</h1>
+
+        <div class="slide-dots">
+            <span class="dot active" data-dot="1"></span>
+            <span class="dot" data-dot="2"></span>
+            <span class="dot" data-dot="3"></span>
+            <span class="dot" data-dot="4"></span>
+        </div>
+
+        <!-- Slide 1: Objectives -->
+        <div class="slide active" data-slide="1">
+            <h2>Learning Objectives</h2>
+            <ul class="objectives-list">
+                <li>Understand why third-party relationships carry direct security risk</li>
+                <li>Recognize the correct process for engaging a new vendor or tool</li>
+                <li>Identify red flags in third-party access requests</li>
+                <li>Understand your role in monitoring ongoing vendor relationships</li>
+            </ul>
+        </div>
+
+        <!-- Slide 2: Content + Visual -->
+        <div class="slide" data-slide="2">
+            <h2>Why Third Parties Are a Real Risk</h2>
+            <p>When an organization shares data or system access with a vendor, contractor, or software provider, that third party effectively becomes part of the organization's security boundary.</p>
+
+            <img src="{{ url_for('static', filename='images/module-07-third-party-risk.png') }}"
+                 alt="Diagram showing how vendors, contractors, and software providers extend an organization's security perimeter"
+                 class="module-visual"
+                 onerror="this.style.display='none'; document.getElementById('visual-fallback').style.display='block';">
+            <p id="visual-fallback" class="visual-fallback" style="display:none;">
+                Diagram placeholder: your organization connected to a vendor, a contractor, and a software provider.
+            </p>
+
+            <p><strong>Red flag:</strong> a vendor requesting broad access or a bypass of standard onboarding "to save time" deserves a question, not automatic approval.</p>
+        </div>
+
+        <!-- Slide 3: Exercise -->
+        <div class="slide" data-slide="3">
+            <h2>Practical Exercise</h2>
+            <p class="exercise-intro">Answer the questions below based on what you have learned.</p>
+
+            <form method="post" action="{{ url_for('module_page', module_id=module.id) }}">
+                <div class="question">
+                    <p>1. You want to use a free online file-conversion tool for a document containing customer data. What should you do first?</p>
+                    <label><input type="radio" name="q1" value="a" required> Just use it, it is free and fast</label>
+                    <label><input type="radio" name="q1" value="b"> Check with procurement or security before using it</label>
+                    <label><input type="radio" name="q1" value="c"> Use it once, no one will notice</label>
+                </div>
+
+                <div class="question">
+                    <p>2. True or False: A vendor asking for broad admin access "to save time" during onboarding is a normal, low-risk request.</p>
+                    <label><input type="radio" name="q2" value="true" required> True</label>
+                    <label><input type="radio" name="q2" value="false"> False</label>
+                </div>
+
+                <div class="question">
+                    <p>3. You notice a vendor's team changed without notice and their answers to security questions have become vague. What should you do?</p>
+                    <label><input type="radio" name="q3" value="a" required> Ignore it, it is not your job</label>
+                    <label><input type="radio" name="q3" value="b"> Report the observation to the appropriate team</label>
+                    <label><input type="radio" name="q3" value="c"> Confront the vendor and end the contract yourself</label>
+                </div>
+
+                <button type="submit">Submit answers</button>
+            </form>
+        </div>
+
+        <!-- Slide 4: Summary / Result -->
+        <div class="slide" data-slide="4">
+            <h2>Summary</h2>
+            <p>Third-party security depends on everyday employees questioning shortcuts, reporting unusual vendor behavior, and following the proper process before granting access to a new tool or partner.</p>
+
+            {% if result %}
+                <div class="result-box {{ 'result-pass' if result.passed else 'result-fail' }}">
+                    <p>Score: {{ result.score }} / {{ result.total }}</p>
+                    <p>{{ "Passed" if result.passed else "Not passed, review the material and try again" }}</p>
+                </div>
+                <a href="{{ url_for('dashboard') }}" class="module-link">Back to dashboard</a>
+            {% else %}
+                <p class="visual-fallback">Complete the exercise on the previous slide to see your result here.</p>
+            {% endif %}
+        </div>
+
+        <div class="slide-nav">
+            <button type="button" id="prevBtn" onclick="changeSlide(-1)">Back</button>
+            <button type="button" id="nextBtn" onclick="changeSlide(1)">Next</button>
+        </div>
+    </div>
+
+    <script>
+        let currentSlide = {{ 4 if result else 1 }};
+        const totalSlides = 4;
+
+        function showSlide(n) {
+            document.querySelectorAll(".slide").forEach(el => el.classList.remove("active"));
+            document.querySelectorAll(".dot").forEach(el => el.classList.remove("active"));
+            document.querySelector(`.slide[data-slide="${n}"]`).classList.add("active");
+            document.querySelector(`.dot[data-dot="${n}"]`).classList.add("active");
+
+            document.getElementById("prevBtn").style.visibility = n === 1 ? "hidden" : "visible";
+            document.getElementById("nextBtn").style.visibility = n === totalSlides ? "hidden" : "visible";
+        }
+
+        function changeSlide(direction) {
+            currentSlide = Math.min(Math.max(currentSlide + direction, 1), totalSlides);
+            showSlide(currentSlide);
+        }
+
+        showSlide(currentSlide);
+    </script>
+</body>
+</html>

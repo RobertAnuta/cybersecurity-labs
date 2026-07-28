@@ -25,6 +25,26 @@ MODULE_CONFIG = {
         "template": "module_03.html",
         "correct_answers": {"q1": "b", "q2": "false", "q3": "b"},
     },
+    4: {
+        "template": "module_04.html",
+        "correct_answers": {"q1": "b", "q2": "false", "q3": "b"},
+    },
+    5: {
+        "template": "module_05.html",
+        "correct_answers": {"q1": "b", "q2": "false", "q3": "b"},
+    },
+    6: {
+        "template": "module_06.html",
+        "correct_answers": {"q1": "b", "q2": "false", "q3": "b"},
+    },
+    7: {
+        "template": "module_07.html",
+        "correct_answers": {"q1": "b", "q2": "false", "q3": "b"},
+    },
+    8: {
+        "template": "module_08.html",
+        "correct_answers": {"q1": "b", "q2": "true", "q3": "b"},
+    },
 }
 
 

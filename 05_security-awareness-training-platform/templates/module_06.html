@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ module.title }} - Security Awareness Training</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="dashboard-body">
+    <div class="presentation-box">
+        <div class="presentation-header">
+            <span class="compliance-tag">{{ module.compliance_mapping }}</span>
+            <a href="{{ url_for('dashboard') }}" class="logout-link">Back to dashboard</a>
+        </div>
+
+        <h1>{{ module.title }}</h1>
+
+        <div class="slide-dots">
+            <span class="dot active" data-dot="1"></span>
+            <span class="dot" data-dot="2"></span>
+            <span class="dot" data-dot="3"></span>
+            <span class="dot" data-dot="4"></span>
+        </div>
+
+        <!-- Slide 1: Objectives -->
+        <div class="slide active" data-slide="1">
+            <h2>Learning Objectives</h2>
+            <ul class="objectives-list">
+                <li>Choose an appropriate communication channel based on the sensitivity of the information</li>
+                <li>Verify a recipient's identity before sharing sensitive information</li>
+                <li>Recognize the risks of using personal or unapproved communication tools for work</li>
+                <li>Apply basic caution before forwarding or sharing information further</li>
+            </ul>
+        </div>
+
+        <!-- Slide 2: Content + Visual -->
+        <div class="slide" data-slide="2">
+            <h2>Matching the Channel to the Sensitivity</h2>
+            <p>Company-approved email and messaging platforms typically include encryption, access controls, and audit logging that personal apps do not. Before sending confidential information, confirm you are using an approved channel.</p>
+
+            <img src="{{ url_for('static', filename='images/module-06-secure-communication.png') }}"
+                 alt="Comparison between approved communication channels and personal apps"
+                 class="module-visual"
+                 onerror="this.style.display='none'; document.getElementById('visual-fallback').style.display='block';">
+            <p id="visual-fallback" class="visual-fallback" style="display:none;">
+                Diagram placeholder: approved channels (encrypted, monitored) versus personal apps (no visibility, no control).
+            </p>
+
+            <p><strong>Verify the recipient:</strong> double-check the full email address, and confirm unusual requests through a separate channel, such as a phone call.</p>
+        </div>
+
+        <!-- Slide 3: Exercise -->
+        <div class="slide" data-slide="3">
+            <h2>Practical Exercise</h2>
+            <p class="exercise-intro">Answer the questions below based on what you have learned.</p>
+
+            <form method="post" action="{{ url_for('module_page', module_id=module.id) }}">
+                <div class="question">
+                    <p>1. You need to send a confidential client contract. Which is the best choice?</p>
+                    <label><input type="radio" name="q1" value="a" required> Your personal email</label>
+                    <label><input type="radio" name="q1" value="b"> A company-approved email or file-sharing tool</label>
+                    <label><input type="radio" name="q1" value="c"> A personal messaging app</label>
+                </div>
+
+                <div class="question">
+                    <p>2. True or False: If a request for sensitive information seems unusual, it is fine to reply and provide it since the sender's name looks familiar.</p>
+                    <label><input type="radio" name="q2" value="true" required> True</label>
+                    <label><input type="radio" name="q2" value="false"> False</label>
+                </div>
+
+                <div class="question">
+                    <p>3. You receive a forwarded message that might contain sensitive details not meant for you. What should you do?</p>
+                    <label><input type="radio" name="q3" value="a" required> Forward it further if it seems useful</label>
+                    <label><input type="radio" name="q3" value="b"> Check whether you should have it and confirm before sharing further</label>
+                    <label><input type="radio" name="q3" value="c"> Delete it without checking anything</label>
+                </div>
+
+                <button type="submit">Submit answers</button>
+            </form>
+        </div>
+
+        <!-- Slide 4: Summary / Result -->
+        <div class="slide" data-slide="4">
+            <h2>Summary</h2>
+            <p>Secure communication is about matching the right channel, and the right level of verification, to the sensitivity of what is being shared. A moment of verification before sending is far cheaper than the cost of an exposure after the fact.</p>
+
+            {% if result %}
+                <div class="result-box {{ 'result-pass' if result.passed else 'result-fail' }}">
+                    <p>Score: {{ result.score }} / {{ result.total }}</p>
+                    <p>{{ "Passed" if result.passed else "Not passed, review the material and try again" }}</p>
+                </div>
+                <a href="{{ url_for('dashboard') }}" class="module-link">Back to dashboard</a>
+            {% else %}
+                <p class="visual-fallback">Complete the exercise on the previous slide to see your result here.</p>
+            {% endif %}
+        </div>
+
+        <div class="slide-nav">
+            <button type="button" id="prevBtn" onclick="changeSlide(-1)">Back</button>
+            <button type="button" id="nextBtn" onclick="changeSlide(1)">Next</button>
+        </div>
+    </div>
+
+    <script>
+        let currentSlide = {{ 4 if result else 1 }};
+        const totalSlides = 4;
+
+        function showSlide(n) {
+            document.querySelectorAll(".slide").forEach(el => el.classList.remove("active"));
+            document.querySelectorAll(".dot").forEach(el => el.classList.remove("active"));
+            document.querySelector(`.slide[data-slide="${n}"]`).classList.add("active");
+            document.querySelector(`.dot[data-dot="${n}"]`).classList.add("active");
+
+            document.getElementById("prevBtn").style.visibility = n === 1 ? "hidden" : "visible";
+            document.getElementById("nextBtn").style.visibility = n === totalSlides ? "hidden" : "visible";
+        }
+
+        function changeSlide(direction) {
+            currentSlide = Math.min(Math.max(currentSlide + direction, 1), totalSlides);
+            showSlide(currentSlide);
+        }
+
+        showSlide(currentSlide);
+    </script>
+</body>
+</html>

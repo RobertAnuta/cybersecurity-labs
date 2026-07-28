@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ module.title }} - Security Awareness Training</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="dashboard-body">
+    <div class="presentation-box">
+        <div class="presentation-header">
+            <span class="compliance-tag">{{ module.compliance_mapping }}</span>
+            <a href="{{ url_for('dashboard') }}" class="logout-link">Back to dashboard</a>
+        </div>
+
+        <h1>{{ module.title }}</h1>
+
+        <div class="slide-dots">
+            <span class="dot active" data-dot="1"></span>
+            <span class="dot" data-dot="2"></span>
+            <span class="dot" data-dot="3"></span>
+            <span class="dot" data-dot="4"></span>
+        </div>
+
+        <!-- Slide 1: Objectives -->
+        <div class="slide active" data-slide="1">
+            <h2>Learning Objectives</h2>
+            <ul class="objectives-list">
+                <li>Recognize what happens to information entered into public AI tools</li>
+                <li>Apply data classification principles when deciding what to share with an AI tool</li>
+                <li>Verify AI-generated content before relying on it</li>
+                <li>Recognize AI-generated phishing and impersonation as an evolving threat</li>
+            </ul>
+        </div>
+
+        <!-- Slide 2: Content + Visual -->
+        <div class="slide" data-slide="2">
+            <h2>What Happens to Information You Enter</h2>
+            <p>Many public AI tools may store, log, or use submitted information to improve their models. Once confidential information is entered into a tool outside the organization's control, it is effectively out of the organization's hands.</p>
+
+            <img src="{{ url_for('static', filename='images/module-08-ai-usage.png') }}"
+                 alt="Three AI usage practices: classify first, verify the output, watch for AI phishing"
+                 class="module-visual"
+                 onerror="this.style.display='none'; document.getElementById('visual-fallback').style.display='block';">
+            <p id="visual-fallback" class="visual-fallback" style="display:none;">
+                Diagram placeholder: classify first, verify the output, watch for AI-generated phishing.
+            </p>
+
+            <p><strong>Rule of thumb:</strong> if you would not send information through an unapproved communication channel, do not paste it into an unapproved AI tool either.</p>
+        </div>
+
+        <!-- Slide 3: Exercise -->
+        <div class="slide" data-slide="3">
+            <h2>Practical Exercise</h2>
+            <p class="exercise-intro">Answer the questions below based on what you have learned.</p>
+
+            <form method="post" action="{{ url_for('module_page', module_id=module.id) }}">
+                <div class="question">
+                    <p>1. You want to paste a customer's confidential contract into a public AI tool to summarize it. What should you do?</p>
+                    <label><input type="radio" name="q1" value="a" required> Go ahead, it is just a summary</label>
+                    <label><input type="radio" name="q1" value="b"> Only use an AI tool your organization has approved for confidential data</label>
+                    <label><input type="radio" name="q1" value="c"> Remove the customer's name only, then paste it</label>
+                </div>
+
+                <div class="question">
+                    <p>2. True or False: AI-generated content should always be verified before being used for something important.</p>
+                    <label><input type="radio" name="q2" value="true" required> True</label>
+                    <label><input type="radio" name="q2" value="false"> False</label>
+                </div>
+
+                <div class="question">
+                    <p>3. You get a voicemail that sounds exactly like your manager's voice, urgently asking you to transfer funds. What should you do?</p>
+                    <label><input type="radio" name="q3" value="a" required> Act quickly, it clearly sounds like your manager</label>
+                    <label><input type="radio" name="q3" value="b"> Pause and verify through a separate, known channel before acting</label>
+                    <label><input type="radio" name="q3" value="c"> Ignore it and delete the voicemail</label>
+                </div>
+
+                <button type="submit">Submit answers</button>
+            </form>
+        </div>
+
+        <!-- Slide 4: Summary / Result -->
+        <div class="slide" data-slide="4">
+            <h2>Summary</h2>
+            <p>AI tools are genuinely useful, but they carry the same data handling risks as any other external tool, plus new risks around output reliability and AI-assisted social engineering. Applying existing classification and verification habits closes most of the practical risk.</p>
+
+            {% if result %}
+                <div class="result-box {{ 'result-pass' if result.passed else 'result-fail' }}">
+                    <p>Score: {{ result.score }} / {{ result.total }}</p>
+                    <p>{{ "Passed" if result.passed else "Not passed, review the material and try again" }}</p>
+                </div>
+                <a href="{{ url_for('dashboard') }}" class="module-link">Back to dashboard</a>
+            {% else %}
+                <p class="visual-fallback">Complete the exercise on the previous slide to see your result here.</p>
+            {% endif %}
+        </div>
+
+        <div class="slide-nav">
+            <button type="button" id="prevBtn" onclick="changeSlide(-1)">Back</button>
+            <button type="button" id="nextBtn" onclick="changeSlide(1)">Next</button>
+        </div>
+    </div>
+
+    <script>
+        let currentSlide = {{ 4 if result else 1 }};
+        const totalSlides = 4;
+
+        function showSlide(n) {
+            document.querySelectorAll(".slide").forEach(el => el.classList.remove("active"));
+            document.querySelectorAll(".dot").forEach(el => el.classList.remove("active"));
+            document.querySelector(`.slide[data-slide="${n}"]`).classList.add("active");
+            document.querySelector(`.dot[data-dot="${n}"]`).classList.add("active");
+
+            document.getElementById("prevBtn").style.visibility = n === 1 ? "hidden" : "visible";
+            document.getElementById("nextBtn").style.visibility = n === totalSlides ? "hidden" : "visible";
+        }
+
+        function changeSlide(direction) {
+            currentSlide = Math.min(Math.max(currentSlide + direction, 1), totalSlides);
+            showSlide(currentSlide);
+        }
+
+        showSlide(currentSlide);
+    </script>
+</body>
+</html>

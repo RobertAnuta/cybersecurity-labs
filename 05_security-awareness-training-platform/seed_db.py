@@ -34,5 +34,40 @@ with app.app_context():
         )
         db.session.add(module_3)
 
+    if not Module.query.filter_by(title="Devices & System Security").first():
+        module_4 = Module(
+            title="Devices & System Security",
+            compliance_mapping="NIST PR.PT, ISO A.8.1",
+        )
+        db.session.add(module_4)
+
+    if not Module.query.filter_by(title="Physical Security").first():
+        module_5 = Module(
+            title="Physical Security",
+            compliance_mapping="ISO A.7",
+        )
+        db.session.add(module_5)
+
+    if not Module.query.filter_by(title="Secure Communication").first():
+        module_6 = Module(
+            title="Secure Communication",
+            compliance_mapping="NIST PR.DS, ISO A.5.14",
+        )
+        db.session.add(module_6)
+
+    if not Module.query.filter_by(title="Third-Party Security").first():
+        module_7 = Module(
+            title="Third-Party Security",
+            compliance_mapping="ISO A.5.19-5.22",
+        )
+        db.session.add(module_7)
+
+    if not Module.query.filter_by(title="AI Usage").first():
+        module_8 = Module(
+            title="AI Usage",
+            compliance_mapping="Custom Policy",
+        )
+        db.session.add(module_8)
+
     db.session.commit()
     print("Database seeded. Test login: testuser / Test1234")

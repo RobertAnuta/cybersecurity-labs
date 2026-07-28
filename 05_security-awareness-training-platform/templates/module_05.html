@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ module.title }} - Security Awareness Training</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="dashboard-body">
+    <div class="presentation-box">
+        <div class="presentation-header">
+            <span class="compliance-tag">{{ module.compliance_mapping }}</span>
+            <a href="{{ url_for('dashboard') }}" class="logout-link">Back to dashboard</a>
+        </div>
+
+        <h1>{{ module.title }}</h1>
+
+        <div class="slide-dots">
+            <span class="dot active" data-dot="1"></span>
+            <span class="dot" data-dot="2"></span>
+            <span class="dot" data-dot="3"></span>
+            <span class="dot" data-dot="4"></span>
+        </div>
+
+        <!-- Slide 1: Objectives -->
+        <div class="slide active" data-slide="1">
+            <h2>Learning Objectives</h2>
+            <ul class="objectives-list">
+                <li>Recognize and prevent tailgating attempts</li>
+                <li>Apply a clean desk approach to physical documents and devices</li>
+                <li>Understand your role in visitor and badge management</li>
+                <li>Dispose of sensitive physical materials correctly</li>
+            </ul>
+        </div>
+
+        <!-- Slide 2: Content + Visual -->
+        <div class="slide" data-slide="2">
+            <h2>Tailgating</h2>
+            <p>Tailgating is when someone follows an authorized employee through a secured door without badging in themselves, relying on politeness or a busy moment to avoid suspicion. Asking them to badge in is expected, not rude.</p>
+
+            <img src="{{ url_for('static', filename='images/module-05-physical-security.png') }}"
+                 alt="Four physical security practices: prevent tailgating, keep a clean desk, manage visitors, dispose securely"
+                 class="module-visual"
+                 onerror="this.style.display='none'; document.getElementById('visual-fallback').style.display='block';">
+            <p id="visual-fallback" class="visual-fallback" style="display:none;">
+                Diagram placeholder: prevent tailgating, keep a clean desk, manage visitors, dispose securely.
+            </p>
+
+            <p><strong>Clean desk:</strong> lock your screen when you step away, and store sensitive documents in a locked drawer, not left visible overnight.</p>
+        </div>
+
+        <!-- Slide 3: Exercise -->
+        <div class="slide" data-slide="3">
+            <h2>Practical Exercise</h2>
+            <p class="exercise-intro">Answer the questions below based on what you have learned.</p>
+
+            <form method="post" action="{{ url_for('module_page', module_id=module.id) }}">
+                <div class="question">
+                    <p>1. Someone you don't recognize follows you closely through a badge-secured door without badging in. What should you do?</p>
+                    <label><input type="radio" name="q1" value="a" required> Hold the door open, it seems fine</label>
+                    <label><input type="radio" name="q1" value="b"> Politely ask them to badge in themselves</label>
+                    <label><input type="radio" name="q1" value="c"> Ignore it, it is not your responsibility</label>
+                </div>
+
+                <div class="question">
+                    <p>2. True or False: It is fine to leave confidential documents on your desk overnight if the office is locked.</p>
+                    <label><input type="radio" name="q2" value="true" required> True</label>
+                    <label><input type="radio" name="q2" value="false"> False</label>
+                </div>
+
+                <div class="question">
+                    <p>3. You need to dispose of an old printed report containing customer data. What should you do?</p>
+                    <label><input type="radio" name="q3" value="a" required> Throw it in the regular trash</label>
+                    <label><input type="radio" name="q3" value="b"> Put it in the secure shredding bin</label>
+                    <label><input type="radio" name="q3" value="c"> Put it in the recycling bin</label>
+                </div>
+
+                <button type="submit">Submit answers</button>
+            </form>
+        </div>
+
+        <!-- Slide 4: Summary / Result -->
+        <div class="slide" data-slide="4">
+            <h2>Summary</h2>
+            <p>Physical security depends on everyday human judgment as much as locks and badges. Questioning an unfamiliar face, securing a desk, and disposing of documents properly close a surprisingly large gap in overall security.</p>
+
+            {% if result %}
+                <div class="result-box {{ 'result-pass' if result.passed else 'result-fail' }}">
+                    <p>Score: {{ result.score }} / {{ result.total }}</p>
+                    <p>{{ "Passed" if result.passed else "Not passed, review the material and try again" }}</p>
+                </div>
+                <a href="{{ url_for('dashboard') }}" class="module-link">Back to dashboard</a>
+            {% else %}
+                <p class="visual-fallback">Complete the exercise on the previous slide to see your result here.</p>
+            {% endif %}
+        </div>
+
+        <div class="slide-nav">
+            <button type="button" id="prevBtn" onclick="changeSlide(-1)">Back</button>
+            <button type="button" id="nextBtn" onclick="changeSlide(1)">Next</button>
+        </div>
+    </div>
+
+    <script>
+        let currentSlide = {{ 4 if result else 1 }};
+        const totalSlides = 4;
+
+        function showSlide(n) {
+            document.querySelectorAll(".slide").forEach(el => el.classList.remove("active"));
+            document.querySelectorAll(".dot").forEach(el => el.classList.remove("active"));
+            document.querySelector(`.slide[data-slide="${n}"]`).classList.add("active");
+            document.querySelector(`.dot[data-dot="${n}"]`).classList.add("active");
+
+            document.getElementById("prevBtn").style.visibility = n === 1 ? "hidden" : "visible";
+            document.getElementById("nextBtn").style.visibility = n === totalSlides ? "hidden" : "visible";
+        }
+
+        function changeSlide(direction) {
+            currentSlide = Math.min(Math.max(currentSlide + direction, 1), totalSlides);
+            showSlide(currentSlide);
+        }
+
+        showSlide(currentSlide);
+    </script>
+</body>
+</html>
