@@ -1,0 +1,33 @@
+"""Rebuilds the top navigation on every page: Learn, Scam Library, Toolkit, (Articles), Contact, plus a Report a scam button.
+On mobile: logo, Report button and a Menu button that opens the links. Safe to rerun."""
+import pathlib, re
+
+ROOT = pathlib.Path('/home/claude/human-circuit-site/public')
+NAV = re.compile(r'<nav class="topnav"[^>]*>.*?</nav>', re.S)
+LINK = re.compile(r'<a href="([^"]*?)((?:report|learn|library|articles|toolkit|contact)/)"( aria-current="page")?[^>]*>')
+LABELS = {'learn/': 'Learn', 'library/': 'Scam Library', 'articles/': 'Articles', 'toolkit/': 'Toolkit', 'contact/': 'Contact'}
+
+def build(m):
+    found = {}
+    up = ''
+    for pre, slug, cur in LINK.findall(m.group(0)):
+        up = pre
+        found[slug] = bool(cur)
+    items = ''.join(
+        f'<li><a href="{up}{s}"{" aria-current=\"page\"" if found[s] else ""}>{LABELS[s]}</a></li>'
+        for s in LABELS if s in found)
+    rcur = ' aria-current="page"' if found.get('report/') else ''
+    return ('<nav class="topnav" aria-label="Main">'
+            f'<ul class="nav-links" id="nav-links">{items}</ul>'
+            f'<a class="btn nav-report" href="{up}report/"{rcur}>Report<span class="long"> a scam</span></a>'
+            '<button type="button" class="menu-btn" aria-expanded="false" aria-controls="nav-links" hidden>'
+            '<span class="menu-ic" aria-hidden="true"></span><span class="menu-label">Menu</span></button>'
+            '</nav>')
+
+n = 0
+for p in ROOT.rglob('*.html'):
+    s = p.read_text()
+    t = NAV.sub(build, s)
+    if t != s:
+        p.write_text(t); n += 1
+print('nav', n)

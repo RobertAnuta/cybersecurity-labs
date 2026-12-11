@@ -1,0 +1,8 @@
+# Check Twice: free cyber security awareness for UK small businesses.
+# Search engines, AI search assistants and AI training crawlers are all welcome:
+# the aim is to help as many people as possible spot and stop scams.
+User-agent: *
+Allow: /
+Disallow: /api/
+
+Sitemap: https://checktwice.co.uk/sitemap.xml

@@ -1,0 +1,5 @@
+# Copy to .dev.vars for local testing only. These are Cloudflare's public Turnstile test keys.
+# The test secret always passes, so never use it in production.
+TURNSTILE_SECRET=1x0000000000000000000000000000000AA
+ALLOWED_ORIGINS=http://localhost:8787
+TURNSTILE_HOSTNAMES=

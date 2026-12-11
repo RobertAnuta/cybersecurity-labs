@@ -1,0 +1,32 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "check-twice",
+  "main": "src/index.js",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "not_found_handling": "404-page"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "check-twice",
+      // Replace with the id that `npx wrangler d1 create check-twice` prints.
+      "database_id": "REPLACE_WITH_D1_DATABASE_ID",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "triggers": {
+    // Daily clean-up of messages older than RETENTION_DAYS (03:17 UTC).
+    "crons": ["17 3 * * *"]
+  },
+  "vars": {
+    // Replace REPLACE-ME with your workers.dev subdomain after the first deploy. Add your own domain here later.
+    "ALLOWED_ORIGINS": "https://check-twice.REPLACE-ME.workers.dev",
+    "TURNSTILE_HOSTNAMES": "check-twice.REPLACE-ME.workers.dev",
+    "RETENTION_DAYS": "90"
+  },
+  "observability": { "enabled": true }
+  // TURNSTILE_SECRET is a secret: set it with `npx wrangler secret put TURNSTILE_SECRET`. Never put it in this file.
+}
