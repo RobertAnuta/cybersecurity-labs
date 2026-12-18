@@ -6,8 +6,10 @@ from gen_library import page, ROOT, LOGO
 from learn_content import MODULES
 from spots import spot
 
+CONTENT_VERSION = '1.0'
+
 BAIT = ('<div class="bait" hidden role="alert">' + spot('hacked') +
-        '<div><p class="bait-t">You\'ve been hacked.</p><p class="bait-s">You clicked too fast, without checking it was real.</p></div>'
+        '<div><p class="bait-t">Caught. This was the trap.</p><p class="bait-s">In real life, this click is how a scammer gets in. Nothing happened to your device.</p></div>'
         '<button type="button" class="bait-x" data-bait-close aria-label="Close">&times;</button></div>')
 
 def bait(html_):
@@ -75,7 +77,7 @@ def module_page(m, idx):
         <p class="cert-small">has completed the free learning module</p>
         <p class="cert-module">Module {m['num']}: {m['title']}</p>
         <div class="cert-safe"><span><b>S</b>top</span><span><b>A</b>sk</span><span><b>F</b>ind out</span><span><b>E</b>xpose it</span></div>
-        <p class="cert-date-line">Completed on <span class="cert-date">today</span></p>
+        <p class="cert-date-line">Completed on <span class="cert-date">today</span> · content version {CONTENT_VERSION}</p>
         <p class="cert-disclaimer">A record of completing a free awareness module from Check Twice, an independent project for UK small businesses. Not an accredited qualification.</p>
       </article>
     </section>''')
