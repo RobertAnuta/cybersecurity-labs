@@ -72,5 +72,10 @@ SPOT['hacked'] = ('<circle class="b bd" cx="48" cy="46" r="40"/><ellipse class="
    '<rect class="r" x="37" y="45" width="22" height="16" rx="3"/><path class="kd" d="M48 51v4"/></g>'
    '<path class="k" d="M66 2v14a7 7 0 0 1-14 0v-3l-3 3"/>' + spark(80, 30) + spark(10, 30).replace('M10','M10'))
 
+# Permission to pause: a signed card with a big amber pause sign.
+SPOT['pause'] = (BG + '<rect class="o" x="18" y="16" width="50" height="64" rx="4"/>'
+   '<path class="k" d="M26 30h26M26 38h20M26 46h24"/><path class="ck" d="M26 68c4-6 7 2 11-3s6 3 10 0"/>'
+   '<g class="m3a"><circle class="a" cx="68" cy="58" r="16"/><path class="kd" d="M63 51v14M73 51v14"/></g>' + spark(80, 30))
+
 def spot(k):
     return f'<span class="spot"><svg class="sp" viewBox="0 0 96 96" aria-hidden="true">{SPOT[k]}</svg></span>'

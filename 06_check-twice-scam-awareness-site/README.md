@@ -12,16 +12,16 @@ The [Security Awareness Training](../05_security-awareness-training-platform/) p
 
 | Section | What it does |
 |---|---|
-| Report & Respond | Picks a route by what happened (work email, personal phone, already clicked, already paid) and gives the UK reporting steps |
+| Report & Respond | Picks a route by what happened (work email, personal phone, already clicked, already paid). Each route starts with three picture steps, with drawings showing how to forward a text to 7726 and where to find your bank's number. Technical steps sit in a separate box for whoever looks after IT |
 | Learn | 6 modules of 12 to 15 minutes, each with real scenarios, a 5-question quiz (pass mark 4 of 5) and a certificate printed on the visitor's own device |
 | Scam Library | 6 illustrated guides: bank detail changes, boss deepfakes, fake help desks, QR codes, sign-in prompts and AI tools |
-| Toolkit | A printable S.A.F.E. card, an employer checklist and a training tracker in CSV |
+| Toolkit | A printable S.A.F.E. card, an employer checklist, a training tracker in CSV, a "Permission to pause" card the owner signs, a five-minute team drill and a trusted-contact test |
 | Game | "Are you unhookable?": 8 scenarios, one of them genuine, so players learn not to distrust everything |
 | Contact | One form, with a separate route for privacy concerns |
 
 The method taught everywhere is S.A.F.E.: Stop, Ask, Find out, Expose it.
 
-Some scenarios contain a fake button or link ("Open shared document", "Approve" on a sign-in request). Clicking it shows a short "You've been hacked" banner. People remember a mistake they made more than a warning they read.
+Some scenarios contain a fake button or link ("Open shared document", "Approve" on a sign-in request). Clicking it shows a short banner: "Caught. This was the trap." I first wrote "You've been hacked", then changed it, because a visitor could think their own device had been compromised. People remember a mistake they made more than a warning they read.
 
 ## How it is built
 
