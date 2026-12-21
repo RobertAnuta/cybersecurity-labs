@@ -16,7 +16,7 @@
       "binding": "DB",
       "database_name": "check-twice",
       // Replace with the id that `npx wrangler d1 create check-twice` prints.
-      "database_id": "REPLACE_WITH_D1_DATABASE_ID",
+      "database_id": "565bc72e-b35c-443b-8576-b0cbbf943fcc",
       "migrations_dir": "migrations"
     }
   ],
