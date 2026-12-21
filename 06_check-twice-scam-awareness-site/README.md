@@ -4,7 +4,7 @@
 
 Check Twice is a free, independent website that helps UK small businesses spot, stop and report scams at work. I started it in November 2026 because the small firms I know have no awareness budget, no IT team and no time for a paid platform.
 
-The site is built and tested but not live yet. The domain (checktwice.co.uk) and the Cloudflare account are the last steps before launch.
+Live at [checktwice.co.uk](https://checktwice.co.uk) since 21 December 2026. Cloudflare Workers Builds deploys it automatically from this folder on every merge to `main`.
 
 The [Security Awareness Training](../05_security-awareness-training-platform/) project in this repository was my first prototype: a Flask app with logins and completion tracking. Check Twice took the opposite approach for its public version. Nobody needs an account, and nothing a visitor does in the training is sent to a server.
 
@@ -77,7 +77,7 @@ I did not add an `llms.txt` file. Google's own guide on generative AI search lis
 
 ## What comes next
 
-1. Launch: domain, Cloudflare setup, Turnstile keys, Search Console and Bing Webmaster Tools.
+1. After launch: Search Console and Bing Webmaster Tools.
 2. Short videos for LinkedIn, YouTube and Instagram, each turned into an article on the site.
 3. A separate, optional "Teams" service where a business can track which employees finished which module. It will reuse the data model from project 05, sign in with a one-time email code instead of a password, store a pseudonymous employee reference rather than names, and record the content version each person completed.
 4. A threat model and risk register for Teams before any employee data is collected.
