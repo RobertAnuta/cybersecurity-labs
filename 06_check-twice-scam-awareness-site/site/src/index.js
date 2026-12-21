@@ -1,12 +1,12 @@
 // Check Twice Worker
 // Serves the static site from /public and handles one endpoint: POST /api/contact.
+// This is the anonymous "Spotted a mistake?" box. It asks for no name or email address.
 // Messages are checked by Cloudflare Turnstile (bot check), validated, and stored in D1.
 // No IP address, user agent or cookie is stored. Old messages are deleted by a daily cron job.
 
-const REASONS = ['correction', 'question', 'feedback', 'other', 'privacy'];
+const PAGES = ['', '/report/', '/learn/', '/library/', '/toolkit/', '/privacy/'];
 const MESSAGE_MIN = 10;
-const MESSAGE_MAX = 2000;
-const EMAIL_MAX = 254;
+const MESSAGE_MAX = 1000;
 const BODY_MAX_BYTES = 16 * 1024;
 const SITEVERIFY_URL = 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
 
@@ -61,21 +61,19 @@ export async function handleContact(request, env) {
   if (!human) return fail('bot_check_failed', 403);
 
   // 5. Validate the fields.
-  const reason = text(form.get('reason'));
+  const page = text(form.get('page'));
   const message = text(form.get('message'));
-  const email = text(form.get('email'));
 
-  if (!REASONS.includes(reason)) return fail('bad_reason');
+  if (!PAGES.includes(page)) return fail('bad_page');
   if (message.length < MESSAGE_MIN) return fail('message_too_short');
   if (message.length > MESSAGE_MAX) return fail('message_too_long');
-  if (email && (email.length > EMAIL_MAX || !looksLikeEmail(email))) return fail('bad_email');
 
   // 6. Store. Parameterised query, so the message can never become SQL.
   try {
     await env.DB.prepare(
-      'INSERT INTO messages (id, created_at, reason, message, reply_email) VALUES (?1, ?2, ?3, ?4, ?5)'
+      'INSERT INTO corrections (id, created_at, page, message) VALUES (?1, ?2, ?3, ?4)'
     )
-      .bind(crypto.randomUUID(), new Date().toISOString(), reason, message, email || null)
+      .bind(crypto.randomUUID(), new Date().toISOString(), page, message)
       .run();
   } catch (err) {
     console.error('D1 insert failed', err && err.message);
@@ -115,7 +113,7 @@ export async function verifyTurnstile(token, request, env) {
 export async function deleteOldMessages(env) {
   const days = Number(env.RETENTION_DAYS || '90');
   const cutoff = new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString();
-  await env.DB.prepare('DELETE FROM messages WHERE created_at < ?1').bind(cutoff).run();
+  await env.DB.prepare('DELETE FROM corrections WHERE created_at < ?1').bind(cutoff).run();
 }
 
 // Helpers
@@ -131,9 +129,6 @@ function listVar(value) {
     .filter(Boolean);
 }
 
-function looksLikeEmail(value) {
-  return /^[^\s@<>()[\]\\,;:"]+@[^\s@<>()[\]\\,;:"]+\.[^\s@<>()[\]\\,;:"]{2,}$/.test(value);
-}
 
 function json(data, status = 200, extra = {}) {
   return new Response(JSON.stringify(data), {
