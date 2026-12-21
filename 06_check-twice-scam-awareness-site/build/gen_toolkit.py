@@ -3,7 +3,7 @@
 import sys, re, pathlib, io
 sys.path.insert(0, '/home/claude')
 import segno
-from gen_library import page, ROOT
+from gen_library import page, ROOT, LOGO
 
 SITE = 'https://checktwice.co.uk'          # change here if the domain changes, then rerun
 QR_TARGET = SITE + '/report/'
@@ -40,11 +40,14 @@ def index_body():
     <div class="wrap">
       <p class="eyebrow">Toolkit</p>
       <h1>Print it. Pin it. Use it.</h1>
-      <p class="lead lib-lead">Three free materials to turn good intentions into habits: a card for the office wall, a checklist for the person in charge, and a simple record of who has covered what. No account, no sign-up, nothing sent to us.</p>
+      <p class="lead lib-lead">Free materials to turn good intentions into habits: a card for the office wall, a checklist for the person in charge, a record of who has covered what, and three short exercises for the team. No account, no sign-up, nothing sent to us.</p>
       <div class="cards tk-cards">
         <a class="card tile" href="safe-card/">{icon('card')}<b>The S.A.F.E. card</b><span>One page for the wall or the staff room: the four steps, who to tell, and the UK numbers to call.</span><span class="go">Open and print</span></a>
         <a class="card tile" href="checklist/">{icon('check')}<b>Employer checklist</b><span>{sum(len(i) for _, _, i in CHECKS)} checks in six short sections, from payment rules to backups. Tick as you go and see what is left.</span><span class="go">Start the checklist</span></a>
         <a class="card tile" href="tracker/">{icon('table')}<b>Training tracker</b><span>A simple record of who has covered which topic and when the next refresher is due. You keep it, not us.</span><span class="go">Get the tracker</span></a>
+        <a class="card tile" href="permission-to-pause/">{icon('pause')}<b>Permission to pause</b><span>A card the owner signs: staff may pause any unusual payment, even one that seems to come from the owner.</span><span class="go">Open and sign</span></a>
+        <a class="card tile" href="friday-drill/">{icon('work')}<b>Friday five-minute drill</b><span>Read one scenario aloud at handover. The team agrees what to do, then checks the answer on the back.</span><span class="go">Print the drill</span></a>
+        <a class="card tile" href="trusted-contact-test/">{icon('personal')}<b>Trusted-contact test</b><span>Could your deputy check a supplier's new bank details while you are away? Find out before a scammer does.</span><span class="go">Run the test</span></a>
       </div>
     </div>
   </section>
@@ -173,8 +176,8 @@ def checklist_body():
 </main>'''
 
 # ---------- Tracker ----------
-COLS = ['Name', 'Role', 'Topic or activity', 'Date completed', 'Next refresher due', 'Notes']
-CSV = ','.join(COLS) + '\r\n' + 'Example: Sam Patel,Accounts,S.A.F.E. card briefing,01/12/2026,01/06/2027,Knows to call back on bank detail changes\r\n'
+COLS = ['Name', 'Role', 'Topic or activity', 'Content version', 'Date completed', 'Next refresher due', 'Notes']
+CSV = ','.join(COLS) + '\r\n' + 'Example: Sam Patel,Accounts,Module 02 Follow the money,1.0,01/12/2026,01/06/2027,Knows to call back on bank detail changes\r\n'
 
 def tracker_body():
     head = ''.join(f'<th scope="col">{c}</th>' for c in COLS)
@@ -210,9 +213,66 @@ def tracker_body():
   </section>
 </main>'''
 
+# ---------- Short exercises ----------
+def lines(labels):
+    return ''.join(f'<p class="pp-line"><span>{l}</span></p>' for l in labels)
+
+def sheet(title, lead, inner, back=''):
+    return f'''<main id="content">
+  <section class="band no-print">
+    <div class="wrap">
+      {crumb(title)}
+      <h1>{title}</h1>
+      <p class="lead lib-lead">{lead}</p>
+      <div class="actions">{PRINT_BTN}</div>
+    </div>
+  </section>
+  <section class="band tk-sheet-band">
+    <article class="tk-sheet pp-sheet" aria-label="{title}, printable">{inner}</article>
+    {back}
+  </section>
+</main>'''
+
+def pause_body():
+    inner = f'''<div class="cert-brand">{LOGO}<span>CHECK <span class="twice">TWICE</span></span></div>
+      <h2 class="pp-title">You have my permission to pause</h2>
+      <p class="pp-big">If a payment, a change of bank details or a request for information feels unusual, you may stop and check it first. <b>Even if it seems to come from me.</b> You will never be in trouble for checking.</p>
+      <h3>Say this on the phone</h3>
+      <p class="pp-quote">"I need to check this using the number we already have. I'll call you straight back."</p>
+      <h3>Who to call to check</h3>
+      {lines(['Name and number', 'If they are away'])}
+      {lines(['Signed (owner or manager)', 'Date'])}
+      <p class="tr-foot">Write the names and numbers after printing. Nothing you write here is sent to Check Twice.</p>'''
+    return sheet('Permission to pause',
+                 'Scammers pretend to be the boss because staff don\'t like to question the boss. This card, signed by the owner, takes that pressure away. Print it, sign it and put it where payments are made.', inner)
+
+def drill_body():
+    inner = '''<p class="eyebrow">Front: read this aloud</p>
+      <h2 class="pp-title">Friday five-minute drill</h2>
+      <p class="pp-big">It is 4.45pm. An email from a regular supplier says they have changed banks. The new account details are in the invoice, which is due today. There is a phone number for questions. The owner is away until Monday.</p>
+      <h3>Ask the team</h3>
+      <ol class="pp-steps"><li>What do we do first?</li><li>Which phone number do we use, and where do we find it?</li><li>Who can approve the payment today?</li><li>What do we say to the supplier?</li><li>What one thing will we change after this drill?</li></ol>'''
+    back = '''<article class="tk-sheet pp-sheet pp-back" aria-label="Answer, back of the sheet">
+      <p class="eyebrow">Back: the answer</p>
+      <h2 class="pp-title">What good looks like</h2>
+      <ol class="pp-steps"><li><b>Stop.</b> Don't pay and don't change the saved bank details yet.</li><li><b>Ask.</b> Call the supplier on the number you already had before this email, never the one in it.</li><li><b>Find out.</b> If nobody can confirm it today, the payment waits. A late payment can be fixed. Money sent to a scammer usually can't.</li><li><b>Expose it.</b> If it was fake, tell the real supplier and report the email to report@phishing.gov.uk.</li></ol>
+      <p class="tr-foot">Print double-sided, flipping on the long edge. Use a different scenario from the Scam Library each week.</p>
+    </article>'''
+    return sheet('Friday five-minute drill',
+                 'One scenario, read aloud at shift handover or the end of the week. No phones, no scores, no names written down. Just five minutes of practice before a real one arrives.', inner, back)
+
+def contact_body():
+    inner = f'''<h2 class="pp-title">Trusted-contact test</h2>
+      <p class="pp-big">Imagine you are away for a week. A supplier's new bank details arrive by email. Could your deputy check them without you, and without using anything in the email?</p>
+      <p>Use a made-up request. Don't write passwords or customer details on this sheet.</p>
+      {lines(['Where would your deputy find the supplier\'s phone number from before the email?', 'Is that number up to date? Who keeps it up to date?', 'Who can approve a bank change when the owner is away?', 'What happens if nobody can confirm it?', 'One fix, who will do it, and by when'])}
+      <p class="tr-foot">Keep this sheet with your own records. Check Twice never sees it.</p>'''
+    return sheet('Trusted-contact test',
+                 'Most payment scams succeed when the one person who would know is away. This ten-minute test finds the gap first.', inner)
+
 def main():
     tk = ROOT / 'toolkit'
-    for d in ['', 'safe-card', 'checklist', 'tracker']:
+    for d in ['', 'safe-card', 'checklist', 'tracker', 'permission-to-pause', 'friday-drill', 'trusted-contact-test']:
         (tk / d).mkdir(parents=True, exist_ok=True)
     src_ncsc = [('NCSC: Small organisations guide to cyber security', 'https://www.ncsc.gov.uk/collection/small-organisations-guide-to-cyber-security')]
     (tk / 'index.html').write_text(page(1, 'Toolkit: free printable cyber security materials', 'Free printable materials for UK small businesses: the S.A.F.E. card, an employer checklist and a training tracker.', index_body(), current='toolkit', extra_sources=src_ncsc))
@@ -221,6 +281,9 @@ def main():
         extra_sources=src_ncsc + [('Stop! Think Fraud: Protecting your business', 'https://stopthinkfraud.campaign.gov.uk/protecting-your-business'), ('ICO: Personal data breaches, a guide', 'https://ico.org.uk/for-organisations/guide-to-dp/guide-to-the-uk-gdpr/personal-data-breaches')], scripts=['toolkit.js']))
     (tk / 'tracker/index.html').write_text(page(2, 'Training tracker: record staff security awareness', 'A free training tracker for small businesses. Download as a spreadsheet or print it. You keep it; Check Twice never sees it.', tracker_body(), current='toolkit'))
     (tk / 'tracker/check-twice-training-tracker.csv').write_text(CSV)
+    (tk / 'permission-to-pause/index.html').write_text(page(2, 'Permission to pause: a card your staff can rely on', 'A free printable card the owner signs, giving staff permission to pause any unusual payment or request, even one that seems to come from the owner.', pause_body(), current='toolkit'))
+    (tk / 'friday-drill/index.html').write_text(page(2, 'Friday five-minute drill: scam practice for your team', 'A free five-minute scam drill for UK small businesses: one scenario read aloud, with the answer on the back.', drill_body(), current='toolkit'))
+    (tk / 'trusted-contact-test/index.html').write_text(page(2, 'Trusted-contact test: can your deputy verify a bank change?', 'A free ten-minute test for small business owners: could someone check a supplier\'s new bank details while you are away?', contact_body(), current='toolkit'))
     print('toolkit pages: 4 + csv')
 
 if __name__ == '__main__':

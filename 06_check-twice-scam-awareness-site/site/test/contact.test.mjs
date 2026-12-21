@@ -44,9 +44,8 @@ function post(fields, headers = {}) {
 }
 
 const good = {
-  reason: 'correction',
+  page: '/report/',
   message: 'The Report Fraud number on the money card looks out of date.',
-  email: 'owner@example.co.uk',
   website: '',
   'cf-turnstile-response': 'token',
 };
@@ -58,22 +57,22 @@ beforeEach(() => {
   globalThis.fetch = async () => new Response(JSON.stringify(turnstileReply));
 });
 
-test('valid message is stored without IP data', async () => {
+test('valid message is stored without IP data or contact details', async () => {
   const res = await worker.fetch(post(good, { 'CF-Connecting-IP': '203.0.113.9' }), makeEnv());
   assert.equal(res.status, 200);
   assert.deepEqual(await res.json(), { ok: true });
   assert.equal(inserted.length, 1);
-  const [, , reason, message, email] = inserted[0];
-  assert.equal(reason, 'correction');
-  assert.equal(message, good.message);
-  assert.equal(email, 'owner@example.co.uk');
+  const row = inserted[0];
+  assert.equal(row.length, 4);
+  assert.equal(row[2], '/report/');
+  assert.equal(row[3], good.message);
   assert.ok(!JSON.stringify(inserted).includes('203.0.113.9'));
 });
 
-test('reply email is optional', async () => {
-  const res = await worker.fetch(post({ ...good, email: '' }), makeEnv());
+test('an email address sent anyway is never stored', async () => {
+  const res = await worker.fetch(post({ ...good, email: 'owner@example.co.uk' }), makeEnv());
   assert.equal(res.status, 200);
-  assert.equal(inserted[0][4], null);
+  assert.ok(!JSON.stringify(inserted).includes('owner@example.co.uk'));
 });
 
 test('honeypot pretends success and stores nothing', async () => {
@@ -114,11 +113,10 @@ test('missing secret fails closed', async () => {
 
 test('validation rejects bad input', async () => {
   const cases = [
-    [{ reason: 'sales' }, 'bad_reason'],
+    [{ page: '/admin/' }, 'bad_page'],
+    [{ page: 'https://evil.example/' }, 'bad_page'],
     [{ message: 'too short' }, 'message_too_short'],
-    [{ message: 'x'.repeat(2001) }, 'message_too_long'],
-    [{ email: 'not-an-email' }, 'bad_email'],
-    [{ email: 'a@b.co<script>' }, 'bad_email'],
+    [{ message: 'x'.repeat(1001) }, 'message_too_long'],
   ];
   for (const [change, code] of cases) {
     const res = await worker.fetch(post({ ...good, ...change }), makeEnv());
@@ -142,8 +140,8 @@ test('plain form post without JavaScript is redirected back', async () => {
   const ok = await worker.fetch(post(good, { Accept: 'text/html' }), makeEnv());
   assert.equal(ok.status, 303);
   assert.equal(ok.headers.get('Location'), '/contact/?sent=1#done');
-  const bad = await worker.fetch(post({ ...good, reason: 'x' }, { Accept: 'text/html' }), makeEnv());
-  assert.equal(bad.headers.get('Location'), '/contact/?error=bad_reason#form');
+  const bad = await worker.fetch(post({ ...good, page: 'x' }, { Accept: 'text/html' }), makeEnv());
+  assert.equal(bad.headers.get('Location'), '/contact/?error=bad_page#form');
 });
 
 test('other paths go to static assets', async () => {
@@ -159,9 +157,8 @@ test('clean-up deletes messages older than the retention period', async () => {
   assert.ok(days > 89.9 && days < 90.1);
 });
 
-test('accepts a privacy complaint as a reason', async () => {
-  const { default: worker } = await import('../src/index.js');
-  const env = makeEnv();
-  const res = await worker.fetch(post({ ...good, reason: 'privacy' }), env);
+test('the page field may be left as "not sure"', async () => {
+  const res = await worker.fetch(post({ ...good, page: '' }), makeEnv());
   assert.equal(res.status, 200);
+  assert.equal(inserted[0][2], '');
 });

@@ -19,7 +19,7 @@ def build(m):
     rcur = ' aria-current="page"' if found.get('report/') else ''
     return ('<nav class="topnav" aria-label="Main">'
             f'<ul class="nav-links" id="nav-links">{items}</ul>'
-            f'<a class="btn nav-report" href="{up}report/"{rcur}>Report<span class="long"> a scam</span></a>'
+            f'<a class="btn nav-report" href="{up}report/"{rcur}>Report<span class="long">&nbsp;a scam</span></a>'
             '<button type="button" class="menu-btn" aria-expanded="false" aria-controls="nav-links" hidden>'
             '<span class="menu-ic" aria-hidden="true"></span><span class="menu-label">Menu</span></button>'
             '</nav>')
