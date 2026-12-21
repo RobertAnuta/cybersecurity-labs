@@ -3,6 +3,9 @@
   "name": "check-twice",
   "main": "src/index.js",
   "compatibility_date": "2026-11-01",
+  // Served only on our own domain, not on a workers.dev address.
+  "workers_dev": false,
+  "routes": [{ "pattern": "checktwice.co.uk", "custom_domain": true }],
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",
@@ -22,11 +25,11 @@
     "crons": ["17 3 * * *"]
   },
   "vars": {
-    // Replace REPLACE-ME with your workers.dev subdomain after the first deploy. Add your own domain here later.
-    "ALLOWED_ORIGINS": "https://check-twice.REPLACE-ME.workers.dev",
-    "TURNSTILE_HOSTNAMES": "check-twice.REPLACE-ME.workers.dev",
+    "ALLOWED_ORIGINS": "https://checktwice.co.uk",
+    "TURNSTILE_HOSTNAMES": "checktwice.co.uk",
     "RETENTION_DAYS": "90"
   },
-  "observability": { "enabled": true }
+  // No request logs: we keep no record of visitors beyond the contact form.
+  "observability": { "enabled": false }
   // TURNSTILE_SECRET is a secret: set it with `npx wrangler secret put TURNSTILE_SECRET`. Never put it in this file.
 }
