@@ -1,11 +1,11 @@
-"""Rebuilds the top navigation on every page: Learn, Scam Library, Toolkit, (Articles), Contact, plus a Report a scam button.
+"""Rebuilds the top navigation on every page: Learn, Scam Library, Toolkit, (Articles), Feedback, plus a Report a scam button.
 On mobile: logo, Report button and a Menu button that opens the links. Safe to rerun."""
 import pathlib, re
 
 ROOT = pathlib.Path('/home/claude/human-circuit-site/public')
 NAV = re.compile(r'<nav class="topnav"[^>]*>.*?</nav>', re.S)
 LINK = re.compile(r'<a href="([^"]*?)((?:report|learn|library|articles|toolkit|contact)/)"( aria-current="page")?[^>]*>')
-LABELS = {'learn/': 'Learn', 'library/': 'Scam Library', 'articles/': 'Articles', 'toolkit/': 'Toolkit', 'contact/': 'Contact'}
+LABELS = {'learn/': 'Learn', 'library/': 'Scam Library', 'articles/': 'Articles', 'toolkit/': 'Toolkit', 'contact/': 'Feedback'}
 
 def build(m):
     found = {}

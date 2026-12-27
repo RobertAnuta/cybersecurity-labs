@@ -13,7 +13,7 @@ dict(
         'Check through a channel you already trust',
         'Use S.A.F.E. before you click, reply or share'],
  hook=('''<div class="sc mailx"><div class="mail-head"><p><span class="k">From</span> Rota Team &lt;rota@shiftplan-share.example&gt;</p><p><span class="k">Subject</span> Updated staff rota for next week (changes to your shifts)</p></div>
- <div class="mail-body"><p>Hi, your shifts for next week have changed. Open the shared document below to see the new rota.</p><p class="fake-btn">Open shared document</p><p>For security, you'll be asked to sign in again with your work email.</p></div>
+ <div class="mail-body"><p>Hi, your shifts for next week have changed. Open the shared document below to see the new rota.</p><p><button type="button" class="fake-btn" data-bait data-href="https://shiftplan-share.example/staff-signin?doc=rota-next-week">Open shared document</button></p><p>For security, you'll be asked to sign in again with your work email.</p></div>
  <p class="sc-note">You're on reception at a busy dental practice. Rotas are usually pinned in the staff room.</p></div>''',
   'What do you do?',
   ['Open it and sign in. I need to know my shifts.',
@@ -23,7 +23,8 @@ dict(
   'Curiosity about something that affects you is one of the strongest hooks there is. The safe move is not to work out whether the email is real: it is to get the information the way you normally would.',
   ['<b>An unexpected "shared document"</b> that asks you to sign in again. This is how passwords are collected.',
    '<b>It plays on curiosity.</b> Changes to your own shifts are hard to ignore.',
-   '<b>Replying goes to the sender.</b> If it is a criminal, they will simply say yes.']),
+   '<b>Replying goes to the sender.</b> If it is a criminal, they will simply say yes.',
+   '<b>The real address.</b> Point at "Open shared document" without clicking (on a phone, press and hold it) and look at the bottom of the screen. It goes to shiftplan-share.example, a site your practice has never used.']),
  concepts=[
   ('Why clever people get caught',
    ['Social engineering means tricking people rather than breaking into computers. It works on everyone, because it targets how we are wired, not how much we know.',
@@ -46,11 +47,12 @@ dict(
    ['Most messages you get are genuine. The goal is not to suspect everyone: it is to ask the same three quick questions every time, then carry on.'],
    ['<b>Did I expect this?</b>',
     '<b>Does it match what we normally do?</b>',
-    '<b>Is anything changing:</b> a new account, number, link or shortcut?']),
+    '<b>Is anything changing:</b> a new account, number, link or shortcut?',
+    '<b>Where does the link really go?</b> Point at it without clicking, or press and hold it on a phone. The real address shows at the bottom of the screen, and the words on a button can say anything.']),
  ],
  scenarios=[
   ('''<div class="sc sc-chat"><div class="chat"><p class="chat-head"><b>Text message</b><span>Today 09:12</span></p>
-   <p class="bubble">Delivery update: we could not deliver your parcel. Pay a £1.45 redelivery fee within 24 hours: <button type="button" class="fake-link" data-bait>parcel-redeliver.example/gb</button></p></div>
+   <p class="bubble">Delivery update: we could not deliver your parcel. Pay a £1.45 redelivery fee within 24 hours: <button type="button" class="fake-link" data-bait data-href="https://rdlvr-fees.example/pay?ref=GB44817">parcel-redeliver.example/gb</button></p></div>
    <p class="sc-note">You are expecting a delivery for the office this week.</p></div>''',
    'What do you do?',
    ['Pay it. It is only £1.45 and I am expecting a parcel.',
@@ -58,6 +60,7 @@ dict(
    1,
    'Small fees are designed to feel harmless. The real prize is your card details, which can be used for much larger payments.',
    ['<b>A tiny fee plus a deadline.</b> Low cost and time pressure stop you thinking it through.',
+    '<b>The link text and the real address don\'t match.</b> Press and hold it, or point at it on a computer: it goes to rdlvr-fees.example, not to the courier.',
     '<b>A link to an unfamiliar address.</b> Couriers have their own apps and tracking pages.',
     '<b>7726 is free.</b> Forwarding a scam text helps your mobile provider block it.']),
   ('''<div class="sc mailx"><div class="mail-head"><p><span class="k">From</span> Priya Shah (Office Manager) &lt;priya.shah@your-business.example&gt;</p><p><span class="k">Subject</span> Fire drill on Thursday</p></div>
@@ -283,7 +286,7 @@ dict(
         'Report a lost or stolen device straight away',
         'Spot ransomware signs and respond without trying to fix it'],
  hook=('''<div class="sc sc-qr"><p class="sc-label">You are on a customer's guest Wi-Fi, trying to open a quotation. A pop-up appears in your browser:</p>
- <div class="qr-board"><p class="qr-title">UPDATE REQUIRED</p><p class="qr-small">Your document viewer is out of date. Download the update to open this file.</p><p class="fake-btn">Download update</p></div>
+ <div class="qr-board"><p class="qr-title">UPDATE REQUIRED</p><p class="qr-small">Your document viewer is out of date. Download the update to open this file.</p><p><button type="button" class="fake-btn" data-bait data-href="https://viewer-update.example/DocViewerUpdate.exe">Download update</button></p></div>
  <p class="sc-note">Your laptop normally updates itself overnight.</p></div>''',
   'What do you do?',
   ['Download it. I need to open the quotation.',
@@ -494,7 +497,7 @@ dict(
  ],
  scenarios=[
   ('''<div class="sc sc-chat"><div class="chat"><p class="chat-head"><b>Team chat</b><span>Office group</span></p>
-   <p class="bubble">Everyone look at this dodgy email I got!! 😂 forwarding it to you all so you know what to avoid<br><button type="button" class="fake-link" data-bait>Fwd: sign-in-check.example/login</button></p></div>
+   <p class="bubble">Everyone look at this dodgy email I got!! 😂 forwarding it to you all so you know what to avoid<br><button type="button" class="fake-link" data-bait data-href="https://sign-in-check.example/login?session=8f2a91">Fwd: sign-in-check.example/login</button></p></div>
    <p class="sc-note">The forwarded email contains a link to a fake sign-in page.</p></div>''',
    'What is the better approach?',
    ['Forward it so everyone sees it.',

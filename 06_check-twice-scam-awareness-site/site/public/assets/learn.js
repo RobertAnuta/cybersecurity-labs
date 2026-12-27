@@ -12,6 +12,17 @@
   let at = 0;
   let passed = false;
 
+  // Reading time: Next unlocks after roughly 70% of the time an average adult takes to read the step
+  // (about 238 words a minute). Steps seen before unlock straight away.
+  const WPM = 238;
+  const FACTOR = 0.7;
+  const MAX_WAIT = 40;
+  const readyAt = new Map();
+  let tick = null;
+  const words = (el) => (el.innerText || '').trim().split(/\s+/).filter(Boolean).length;
+  const waitFor = (el) => Math.min(MAX_WAIT, Math.round((words(el) / WPM) * 60 * FACTOR));
+  const waitLeft = () => Math.max(0, Math.ceil(((readyAt.get(at) || 0) - Date.now()) / 1000));
+
   root.classList.add('js');
 
   const needsAnswer = (s) => s.querySelector('.ln-choice') && !s.querySelector('.ln-choice.answered');
@@ -31,14 +42,43 @@
       next.textContent = 'Get my certificate';
       next.disabled = !passed;
     } else {
-      next.textContent = isQuiz(steps[at + 1] || s) ? 'Start the check' : 'Next';
-      next.disabled = needsAnswer(s);
+      if (!readyAt.has(at)) {
+        const secs = waitFor(s);
+        readyAt.set(at, secs >= 3 ? Date.now() + secs * 1000 : 0);
+      }
+      next.classList.remove('is-waiting');
+      const left = waitLeft();
+      if (left > 0) {
+        next.style.setProperty('--wait', `${left}s`);
+        void next.offsetWidth;
+        next.classList.add('is-waiting');
+      }
+      updateNext();
     }
     root.classList.toggle('on-cert', isCert(s));
     if (focus) {
       s.querySelector('h2')?.focus();
       root.scrollIntoView({ block: 'start', behavior: 'smooth' });
     }
+  }
+
+  function updateNext() {
+    const s = steps[at];
+    if (isQuiz(s) || isCert(s)) return;
+    const base = isQuiz(steps[at + 1] || s) ? 'Start the check' : 'Next';
+    const left = waitLeft();
+    clearTimeout(tick);
+    if (left > 0) {
+      next.disabled = true;
+      next.textContent = `${base} (${left})`;
+      next.setAttribute('aria-label', `${base}, available in ${left} seconds`);
+      tick = setTimeout(updateNext, 1000);
+      return;
+    }
+    next.classList.remove('is-waiting');
+    next.removeAttribute('aria-label');
+    next.textContent = base;
+    next.disabled = needsAnswer(s);
   }
 
   // Scenario choices
@@ -59,7 +99,16 @@
       fb.classList.toggle('good', right);
       fb.classList.add('show');
       fb.focus();
-      next.disabled = false;
+      // The explanation is new text, so give time to read it too.
+      const extra = waitFor(fb);
+      if (extra >= 3) {
+        readyAt.set(at, Math.max(readyAt.get(at) || 0, Date.now() + extra * 1000));
+        next.classList.remove('is-waiting');
+        next.style.setProperty('--wait', `${waitLeft()}s`);
+        void next.offsetWidth;
+        next.classList.add('is-waiting');
+      }
+      updateNext();
     });
   });
 
@@ -133,3 +182,53 @@ document.addEventListener('click', (e) => {
   const close = e.target.closest('[data-bait-close]');
   if (close) { const box = close.closest('.bait'); box.hidden = true; if (box._from) box._from.focus(); }
 });
+
+
+// Link preview: pointing at a link (or focusing it) shows its real address at the bottom of the screen,
+// the way an email app or browser does. On a phone, the first tap shows the address, the second tap opens it.
+(() => {
+  const links = [...document.querySelectorAll('[data-href]')];
+  if (!links.length) return;
+  const bar = document.createElement('div');
+  bar.className = 'linkbar';
+  bar.setAttribute('aria-hidden', 'true');
+  bar.hidden = true;
+  document.body.appendChild(bar);
+  let lastPointer = 'mouse';
+  let armed = null;
+  const showBar = (el, extra) => {
+    bar.textContent = '';
+    const url = document.createElement('span');
+    url.textContent = el.dataset.href;
+    bar.appendChild(url);
+    if (extra) { const t = document.createElement('b'); t.textContent = extra; bar.appendChild(t); }
+    bar.hidden = false;
+  };
+  const hideBar = () => { bar.hidden = true; };
+  links.forEach((el, i) => {
+    const d = document.createElement('span');
+    d.id = `href-${i}`;
+    d.className = 'vh';
+    d.textContent = `Link address: ${el.dataset.href}`;
+    el.after(d);
+    el.setAttribute('aria-describedby', d.id);
+    el.addEventListener('mouseenter', () => { if (lastPointer === 'mouse') showBar(el); });
+    el.addEventListener('mouseleave', () => { if (lastPointer === 'mouse') hideBar(); });
+    el.addEventListener('focus', () => { if (lastPointer !== 'touch') showBar(el); });
+    el.addEventListener('blur', () => { hideBar(); if (armed === el) armed = null; });
+  });
+  document.addEventListener('pointerdown', (e) => { lastPointer = e.pointerType || 'mouse'; }, true);
+  document.addEventListener('click', (e) => {
+    const el = e.target.closest('[data-href]');
+    if (!el) { if (lastPointer === 'touch') { hideBar(); armed = null; } return; }
+    if (lastPointer === 'touch' && armed !== el) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      armed = el;
+      showBar(el, 'Tap again to open');
+      return;
+    }
+    armed = null;
+    hideBar();
+  }, true);
+})();

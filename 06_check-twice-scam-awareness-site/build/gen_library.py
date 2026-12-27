@@ -306,7 +306,7 @@ def page(rel, title, desc, body, current='library', extra_sources=(), scripts=()
     {nav('library', 'library/', 'Library')}
     {nav('articles', 'articles/', 'Articles') if ARTICLES_LIVE or current == 'articles' else ''}
     {nav('toolkit', 'toolkit/', 'Toolkit')}
-    {nav('contact', 'contact/', 'Contact')}
+    {nav('contact', 'contact/', 'Feedback')}
   </nav>
 </header>
 
@@ -322,10 +322,10 @@ def page(rel, title, desc, body, current='library', extra_sources=(), scripts=()
 <footer class="band">
   <div class="wrap foot">
     <div>
-      <nav class="footnav" aria-label="Footer"><a href="{up}report/">Report</a><a href="{up}learn/">Learn</a><a href="{up}library/">Library</a><a href="{up}toolkit/">Toolkit</a><a href="{up}contact/">Contact</a><a href="{up}privacy/">Privacy</a></nav>
+      <nav class="footnav" aria-label="Footer"><a href="{up}report/">Report</a><a href="{up}learn/">Learn</a><a href="{up}library/">Library</a><a href="{up}toolkit/">Toolkit</a><a href="{up}contact/">Feedback</a><a href="{up}privacy/">Privacy</a></nav>
       <h3>About Check Twice</h3>
       <p>Check Twice is a free, independent project that supports UK businesses to spot, stop and report scams. It is not affiliated with the UK Government, the NCSC (National Cyber Security Centre) or the police.</p>
-      <p>Spotted something out of date? <a href="{up}contact/">Tell a human.</a></p>
+      <p>Spotted something out of date? <a href="{up}contact/">Tell us anonymously.</a></p>
     </div>
     <div>
       <h3>Sources, checked {CHECKED}</h3>
