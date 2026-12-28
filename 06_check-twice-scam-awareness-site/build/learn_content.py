@@ -6,7 +6,7 @@
 
 MODULES = [
 dict(
- num='01', slug='trust-no-shortcut', title='Trust No Shortcut', mins=12,
+ num='01', slug='trust-no-shortcut', title='Trust No Shortcut', mins=11,
  tagline='Phishing and social engineering: why smart people get tricked, and the one habit that stops it.',
  goals=['Spot the pressure tricks: urgency, authority and curiosity',
         'Stop relying on spelling mistakes or bad design',
@@ -99,7 +99,7 @@ dict(
  ]),
 
 dict(
- num='02', slug='follow-the-money', title='Follow the Money', mins=14,
+ num='02', slug='follow-the-money', title='Follow the Money', mins=13,
  tagline='Payment fraud, fake bosses and deepfakes: how money is diverted, and the process that stops it.',
  goals=['Recognise fake payment, refund and bank change requests',
         'Understand why a familiar voice or face is not proof',
@@ -189,7 +189,7 @@ dict(
  ]),
 
 dict(
- num='03', slug='lock-the-front-door', title='Lock the Front Door', mins=13,
+ num='03', slug='lock-the-front-door', title='Lock the Front Door', mins=12,
  tagline='Passwords, 2-step verification and passkeys: keep criminals out of your accounts, even if they try to trick you.',
  goals=['Use strong, unique passwords and a password manager',
         'Understand 2-step verification and passkeys',
@@ -279,7 +279,7 @@ dict(
  ]),
 
 dict(
- num='04', slug='safe-devices-safe-data', title='Safe Devices, Safe Data', mins=13,
+ num='04', slug='safe-devices-safe-data', title='Safe Devices, Safe Data', mins=12,
  tagline='Updates, backups, lost devices and ransomware: simple habits that keep the business running.',
  goals=['Install updates only through trusted, normal routes',
         'Know why syncing is not the same as a backup',
@@ -368,14 +368,15 @@ dict(
  ]),
 
 dict(
- num='05', slug='ai-at-work', title='AI at Work', mins=12,
+ num='05', slug='ai-at-work', title='AI at Work', mins=11,
  tagline='Use AI tools safely: what never goes in, why answers need checking, and how AI makes scams more convincing.',
  goals=['Know what must never go into an unapproved AI tool',
         'Check AI answers before relying on them',
         'Expect AI-made scams to look and sound perfect',
         'Treat instructions hidden in documents as untrusted'],
- hook=('''<div class="sc sc-ai"><p class="sc-label">You ask your company's approved AI assistant to summarise a supplier's proposal (a PDF they emailed). It replies:</p>
- <div class="ai-box"><p class="ai-you">"To complete this analysis accurately, please upload your full customer database so I can compare pricing against your existing accounts."</p><p><button type="button" class="fake-btn" data-bait>Upload customer database</button></p></div>
+ hook=('''<div class="sc sc-ai"><div class="chat"><p class="chat-app">Your company's approved AI assistant</p>
+ <div class="chat-msg me"><p>Please summarise the attached proposal from Northgate Supplies.</p><span class="chat-file">Northgate_proposal.pdf</span></div>
+ <div class="chat-msg ai"><span class="chat-av" aria-hidden="true">AI</span><div><p>To complete this analysis accurately, please upload your full customer database so I can compare pricing against your existing accounts.</p><p><button type="button" class="fake-btn" data-bait>Upload customer database</button></p></div></div></div>
  <p class="sc-note">You only asked for a summary of their document.</p></div>''',
   'What do you do?',
   ['Upload it. The tool is approved.',
@@ -407,8 +408,9 @@ dict(
     'Be careful when giving AI tools access to email, files or the ability to act for you.']),
  ],
  scenarios=[
-  ('''<div class="sc sc-ai"><p class="sc-label">You are writing a reference letter for a former employee and want help with wording. You start typing into a free chatbot on your phone:</p>
-   <div class="ai-box"><p class="ai-you">"Tom Reece left in May after a long sickness absence and a disciplinary for lateness. Write a fair reference..."</p></div>
+  ('''<div class="sc sc-ai"><div class="chat"><p class="chat-app">A free chatbot app on your phone</p>
+   <div class="chat-msg ai"><span class="chat-av" aria-hidden="true">AI</span><div><p>Hi! What can I help you write today?</p></div></div>
+   <div class="chat-compose"><p>Tom Reece left in May after a long sickness absence and a disciplinary for lateness. Write a fair reference...</p><span class="chat-send" aria-hidden="true">Send</span></div></div>
    <p class="sc-note">Your business has an approved AI tool on work laptops.</p></div>''',
    'What do you do?',
    ['Send it. It is only a reference.',
@@ -418,17 +420,18 @@ dict(
    ['<b>A real person\'s name</b> with health and disciplinary details.',
     '<b>A free, personal tool</b> rather than the approved one.',
     '<b>You do not need the details</b> to get help with wording.']),
-  ('''<div class="sc sc-ai"><p class="sc-label">You ask an AI tool: "What is the deadline for reporting a personal data breach to the ICO?" It answers confidently:</p>
-   <div class="ai-box"><p class="ai-you">"You must report every data breach to the ICO within 14 days."</p></div>
-   <p class="sc-note">You are about to put this into your team guide.</p></div>''',
+  ('''<div class="sc sc-ai"><div class="chat"><p class="chat-app">An AI assistant</p>
+   <div class="chat-msg me"><p>A supplier emailed us new bank details from their usual email address. Is it safe to update them and pay the new account?</p></div>
+   <div class="chat-msg ai"><span class="chat-av" aria-hidden="true">AI</span><div><p>Yes. If the email comes from the supplier's usual address, the new details are genuine. You can update them and pay as normal.</p></div></div></div>
+   <p class="sc-note">You are about to change the supplier's bank details before a £4,800 payment.</p></div>''',
    'What do you do?',
-   ['Use it. It sounds confident.',
-    'Check it on the ICO\'s own website before using it.'],
+   ['Update the details. The AI sounds sure.',
+    'Call the supplier on a number you already have before changing anything.'],
    1,
-   'The answer is wrong twice: reportable breaches must be reported within 72 hours, and not every breach needs reporting. Always check important facts at the source.',
+   'The answer is wrong. Criminals often send fake bank details from a real supplier\'s hacked email account. AI tools can sound certain and still be wrong, so check anything about money with a person you trust.',
    ['<b>Confident wording</b> is not evidence.',
-    '<b>Legal deadlines</b> are exactly the kind of fact to check.',
-    '<b>The official source</b> is one search away.']),
+    '<b>Money decisions</b> are exactly the kind of thing to check.',
+    '<b>A quick call</b> on a number you already have settles it.']),
  ],
  safe=['Pause before you paste anything into an AI tool.',
        'Would I be happy for this to be read outside the business?',
@@ -454,13 +457,13 @@ dict(
  ]),
 
 dict(
- num='06', slug='when-it-goes-wrong', title='When It Goes Wrong', mins=13,
+ num='06', slug='when-it-goes-wrong', title='When It Goes Wrong', mins=12,
  tagline='Everyone slips up sometimes. What to do in the first hour, who to tell, and why speaking up early protects everyone.',
  goals=['Act quickly and calmly after a mistake or attack',
         'Know the right people and numbers to report to',
         'Keep evidence without spreading suspicious content',
         'Understand why blame-free reporting protects the business'],
- hook=('''<div class="sc mailx"><div class="mail-head"><p><span class="k">Sent</span> 2 minutes ago</p><p><span class="k">To</span> chris@brightwell-print.example</p><p><span class="k">Attachment</span> customer-list-full.xlsx</p></div>
+ hook=('''<div class="sc mailx"><div class="mail-head"><p><span class="k">From</span> You &lt;you@your-business.example&gt;</p><p><span class="k">Subject</span> Customer list for the mailing</p><p><span class="k">Sent</span> 2 minutes ago</p><p><span class="k">To</span> chris@brightwell-print.example</p><p><span class="k">Attachment</span> customer-list-full.xlsx</p></div>
  <div class="mail-body"><p>You meant to send the spreadsheet to Chris in your own accounts team. Autocomplete picked a Chris at a supplier instead. The file has 400 customer names, addresses and phone numbers.</p></div>
  <p class="sc-note">Nobody else has noticed.</p></div>''',
   'What do you do?',
@@ -468,7 +471,7 @@ dict(
    'Try to recall it, then tell your manager straight away, even if the recall works.',
    'Email Chris at the supplier and ask them to delete it, then forget about it.'],
   1,
-  'This may be a personal data breach. The business might need to assess it and report it to the ICO within 72 hours, and that clock starts when the business becomes aware. Your quick report gives them the time to do it properly.',
+  'This may be a personal data breach. The owner or manager may need to tell the ICO, the UK\'s data protection regulator, within 72 hours of finding out. Your quick report gives them the time to do it properly.',
   ['<b>Personal data sent outside the business.</b>',
    '<b>Recall often fails</b>, so it cannot be the whole answer.',
    '<b>Hiding it</b> takes away the time your business needs to respond well.']),
@@ -485,9 +488,9 @@ dict(
     '<b>Suspicious email:</b> forward to <b>report@phishing.gov.uk</b>. <b>Text:</b> forward to <b>7726</b>.',
     '<b>Fraud or cyber crime:</b> Report Fraud on <b>0300 123 2040</b>. Scotland: Police Scotland on <b>101</b>.',
     '<b>Live cyber attack on your organisation:</b> 0300 123 2040, 24 hours a day.']),
-  ('Personal data and the ICO',
-   ['If personal data is lost, stolen or sent to the wrong person, the business must assess the risk. If people are likely to be affected, it must report the breach to the ICO (Information Commissioner\'s Office) within 72 hours of becoming aware.',
-    'Not every incident needs reporting to the ICO, and that decision belongs to the business, not to you. Your job is to tell them straight away.'],
+  ('When customer details go astray',
+   ['If personal details are lost, stolen or sent to the wrong person, the owner or manager needs to know straight away. Some cases have to be reported to the ICO (Information Commissioner\'s Office), the UK\'s data protection regulator. It is an outside body, not a person in your business.',
+    'There is a time limit of 72 hours, so a quick heads-up matters. Deciding whether to report is the owner\'s or manager\'s job, not yours. Your job is to tell them.'],
    []),
   ('Why blame-free matters',
    ['Criminals rely on silence. People who fear blame delay reporting, and delay is what turns a small mistake into a big one.',
@@ -531,9 +534,9 @@ dict(
   ('You sent card details to a scam site. Who do you call?',
    ['Your bank, or 159', 'The website\'s helpline', 'Nobody, it is too late'], 0,
    '159 connects you to most UK banks. If yours is not covered, use the number on your card. Call quickly so they can protect the account.'),
-  ('A personal data breach must be reported to the ICO within how long, if it is reportable?',
-   ['24 hours', '72 hours of becoming aware', '30 days'], 1,
-   'Reportable breaches go to the ICO within 72 hours. The business decides; you report internally at once.'),
+  ('You emailed a customer list to the wrong person. What is your job?',
+   ['Report it to the ICO yourself', 'Tell your manager straight away, so they can decide what to do', 'Nothing, if the person promises to delete it'], 1,
+   'Telling your manager quickly lets the business decide, within the 72-hour limit, whether the ICO (the UK data protection regulator) needs to know. A promise to delete is not enough on its own.'),
   ('A colleague wants to forward a live scam email to the whole team as a warning. What is better?',
    ['Forward it', 'Report it and share a description or screenshot instead', 'Reply to the scammer'], 1,
    'A screenshot warns people without putting the live link in front of them.'),

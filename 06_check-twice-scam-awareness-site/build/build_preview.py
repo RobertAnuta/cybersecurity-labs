@@ -26,19 +26,21 @@ for n in ['common.js', 'report.js', 'contact.js', 'games.js', 'toolkit.js', 'lea
 
 # The preview has no server, so the final check and certificate check use a stand-in that
 # answers like the real API (sample questions, a made-up certificate).
+import subprocess, json as _json
+QBANK = _json.loads(subprocess.check_output(['node', '--input-type=module', '-e', "import('/home/claude/human-circuit-site/src/questions.js').then(m=>console.log(JSON.stringify(m.QUESTIONS)))"]))
 MOCK = """<script>
+// Preview only: the live site marks answers on the server. This copy uses the same 30-question bank.
 window.ctApi = async (path, opts) => {
-  const qs = [
-    ['A supplier emails new bank details. What do you do?', ['Pay the new account', 'Call them on a number you already have', 'Reply to the email']],
-    ['Your phone asks you to approve a sign-in you did not start. What do you do?', ['Approve it', 'Deny it and report it', 'Ignore it']],
-    ['Where can you forward a suspicious text in the UK?', ['7726', '999', 'The sender']],
-  ];
+  const bank = """ + _json.dumps(QBANK) + """;
   if (path.startsWith('/api/check/start')) {
-    return { ok: true, paper: 'preview', version: '1.0', passMark: 80, questions: Array.from({ length: 10 }, (_, i) => ({ id: 'p' + i, q: qs[i % 3][0], o: qs[i % 3][1] })) };
+    const pick = bank.slice().sort(() => Math.random() - 0.5).slice(0, 10);
+    window.__ctPick = pick.map((q) => q.id);
+    return { ok: true, paper: 'preview', version: '1.0', passMark: 80, questions: pick.map((q) => ({ id: q.id, q: q.q, o: q.o })) };
   }
   if (path.startsWith('/api/check/submit')) {
     const a = JSON.parse(opts.body).answers;
-    const right = Object.entries(a).filter(([id, v]) => v === (Number(id.slice(1)) % 3 === 2 ? 0 : 1)).length;
+    const ids = window.__ctPick || Object.keys(a);
+    const right = ids.filter((id) => a[id] === bank.find((q) => q.id === id).a).length;
     const score = right * 10;
     const today = new Date().toISOString().slice(0, 10);
     const next = new Date(Date.now() + 365 * 864e5).toISOString().slice(0, 10);

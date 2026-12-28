@@ -9,7 +9,7 @@
 // Messages are checked by Cloudflare Turnstile (bot check), validated, and stored in D1.
 // No IP address, user agent or cookie is stored. Old messages are deleted by a daily cron job.
 
-import { startPaper, readPaper, grade, issueCertificate, verifyCertificate } from './check.js';
+import { startPaper, readPaper, grade, issueCertificate, verifyCertificate, PAPER_MIN_AGE_MS } from './check.js';
 
 const PAGES = ['', '/report/', '/learn/', '/library/', '/toolkit/', '/privacy/'];
 const MESSAGE_MIN = 10;
@@ -75,6 +75,7 @@ export async function handleSubmit(request, env) {
 
   const paper = await readPaper(env, body.paper);
   if (!paper) return json({ ok: false, error: 'paper_expired' }, 400);
+  if (Date.now() - paper.iat < PAPER_MIN_AGE_MS) return json({ ok: false, error: 'too_fast' }, 429);
 
   const result = grade(paper.ids, body.answers);
   const out = { ok: true, ...result };

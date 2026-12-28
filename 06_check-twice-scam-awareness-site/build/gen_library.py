@@ -327,7 +327,7 @@ def page(rel, title, desc, body, current='library', extra_sources=(), scripts=()
       <p>Spotted something out of date? <a href="{up}contact/">Tell us anonymously.</a></p>
     </div>
     <div>
-      <h3>Sources, checked {CHECKED}</h3>
+      <h3>Sources used</h3>
       <ul>{srcs}</ul>
     </div>
   </div>

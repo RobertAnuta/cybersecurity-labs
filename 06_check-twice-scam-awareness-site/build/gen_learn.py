@@ -51,7 +51,7 @@ def track(current, up):
     items = []
     for m in MODULES:
         cur = ' aria-current="step"' if m['num'] == current else ''
-        items.append(f'<li data-k="{m["num"]}"><a href="{up}{m["num"]}-{m["slug"]}/"{cur}><span class="tr-dot" aria-hidden="true">{m["num"]}</span><span class="tr-l">{TRACK_LABELS[m["num"]]}</span><span class="vh tr-state"></span></a></li>')
+        items.append(f'<li data-k="{m["num"]}"><a href="{up}{m["num"]}-{m["slug"]}/#training"{cur}><span class="tr-dot" aria-hidden="true">{m["num"]}</span><span class="tr-l">{TRACK_LABELS[m["num"]]}</span><span class="vh tr-state"></span></a></li>')
     cur = ' aria-current="step"' if current == 'final' else ''
     items.append(f'<li data-k="final"><a href="{up}final-check/"{cur}><span class="tr-dot" aria-hidden="true">&#10003;</span><span class="tr-l">Final check</span><span class="vh tr-state"></span></a></li>')
     return f'<nav class="tr" aria-label="Your training path"><ol class="tr-track" data-track>{"".join(items)}</ol></nav>'
@@ -79,7 +79,7 @@ def module_page(m, idx):
       <div data-lab="{key}"></div>
       <noscript><p>This simulation needs JavaScript. You can carry on with the next step.</p></noscript>
     </section>''')
-    safe = ''.join(f'<div><strong><b>{l}</b>{r}</strong><p>{t}</p></div>' for (l, r), t in zip(LETTERS, m['safe']))
+    safe = ''.join(f'<div><strong class="plain">{l}{r}</strong><p>{t}</p></div>' for (l, r), t in zip(LETTERS, m['safe']))
     steps.append(f'''<section class="ln-step" aria-labelledby="r-h"><p class="ln-kind">Recap</p><h2 id="r-h" tabindex="-1">Your S.A.F.E. move for this topic</h2>
       <div class="method method-2">{safe}</div>
       <div class="tech"><p class="g-h">For IT and technical staff</p><p>{m['tech']}</p></div>
@@ -87,10 +87,15 @@ def module_page(m, idx):
     qs = []
     for qi, (q, opts, ans, why) in enumerate(m['quiz'], 1):
         os_ = ''.join(f'<label><input type="radio" name="q{qi}" value="{oi}"><span>{o}</span></label>' for oi, o in enumerate(opts))
-        qs.append(f'<fieldset class="ln-q" data-answer="{ans}"><legend><span>{qi}</span>{q}</legend>{os_}<p class="ln-why"><b>Answer: {html.escape(opts[ans])}.</b> {why}</p></fieldset>')
-    steps.append(f'''<section class="ln-step quiz-step" aria-labelledby="q-h"><p class="ln-kind">Quick check</p><h2 id="q-h" tabindex="-1">5 questions, no time limit</h2>
-      <p>Get 4 or more right to complete the module. You can change your answers and check again as often as you like.</p>
-      <form class="ln-quiz">{''.join(qs)}<button class="btn" type="submit">Check my answers</button><p class="ln-result" tabindex="-1" role="status"></p></form>
+        qs.append(f'<fieldset class="ln-q" data-answer="{ans}"><legend><span class="q-n">{qi}</span><span class="q-t">{q}</span></legend>{os_}<p class="ln-why"><b>Answer: {html.escape(opts[ans])}.</b> {why}</p></fieldset>')
+    steps.append(f'''<section class="ln-step quiz-step" aria-labelledby="q-h"><p class="ln-kind">Quick check</p><h2 id="q-h" tabindex="-1">Quick check: {len(qs)} questions</h2>
+      <p class="qz-intro">One question at a time, no time limit. Get 4 or more right to complete the module. If you don't pass, you start the check again from the first question.</p>
+      <form class="ln-quiz" novalidate>
+        <div class="qz-bar"><p class="qz-count" aria-live="polite"></p><ol class="qz-dots" aria-hidden="true">{''.join('<li></li>' for _ in qs)}</ol></div>
+        {''.join(qs)}
+        <div class="qz-nav"><button class="btn ghost" type="button" data-qz-prev>Previous question</button><button class="btn" type="button" data-qz-next disabled>Next question</button><button class="btn" type="submit" data-qz-submit hidden disabled>Submit my answers</button></div>
+        <div class="ln-result" tabindex="-1" role="status"></div>
+      </form>
     </section>''')
     steps.append(f'''<section class="ln-step cert-step" aria-labelledby="cert-h"><p class="ln-kind">Module complete</p><h2 id="cert-h" tabindex="-1">Module {m['num']} done. Nice work.</h2>
       <div class="ln-win">
@@ -107,7 +112,6 @@ def module_page(m, idx):
   <section class="band ln-head">
     <div class="wrap ln-wrap">
       <p class="crumb"><a href="../">Learn</a> <span aria-hidden="true">/</span> Module {m['num']}</p>
-      {track(m['num'], '../')}
       <p class="eyebrow">Module {m['num']} · about {m['mins']} minutes</p>
       <h1>{m['title']}</h1>
       <p class="ln-focus">{FOCUS[m['num']]}</p>
@@ -117,7 +121,8 @@ def module_page(m, idx):
     </div>
   </section>
   <section class="band ln-band">
-    <div class="wrap ln-wrap">
+    <div class="wrap ln-wrap ln-spot" id="training">
+      {track(m['num'], '../')}
       <div class="ln" data-pass="4" data-module="{m['num']}">
         <div class="ln-top"><span class="st-tag">Module {m['num']}</span><p class="ln-count">{len(steps)} steps</p><p class="ln-score" aria-live="polite" hidden></p><div class="ln-meter"><i class="ln-fill"></i></div></div>
         {''.join(steps)}
@@ -138,18 +143,18 @@ def module_page(m, idx):
 def next_link(idx):
     if idx + 1 < len(MODULES):
         n = MODULES[idx + 1]
-        return f'<a class="btn" href="../{n["num"]}-{n["slug"]}/">Continue: Module {n["num"]}, {n["title"]}</a>'
+        return f'<a class="btn" href="../{n["num"]}-{n["slug"]}/#training">Continue: Module {n["num"]}, {n["title"]}</a>'
     return '<a class="btn" href="../final-check/">Take the final check</a>'
 
 def index_page():
-    cards = ''.join(f'''<a class="card ln-card" href="{m['num']}-{m['slug']}/" data-module="{m['num']}">
+    cards = ''.join(f'''<a class="card ln-card" href="{m['num']}-{m['slug']}/#training" data-module="{m['num']}">
         <span class="ln-num">{m['num']}</span>
         <b>{m['title']}</b>
         <span class="ln-focus">{FOCUS[m['num']]}</span>
         <span>{m['tagline']}</span>
-        <span class="ln-mins">About {m['mins']} minutes{' · <b>hands-on simulation</b>' if m['num'] in LABS else ''}</span>
+        <span class="ln-meta"><span class="ln-mins">About {m['mins']} minutes</span>{'<span class="ln-chip">Hands-on simulation</span>' if m['num'] in LABS else ''}</span>
+        <span class="go" data-go-text>Start module {m['num']}</span>
         <span class="ln-done" hidden>Completed</span>
-        <span class="go">Start module {m['num']}</span>
       </a>''' for m in MODULES)
     total = sum(m['mins'] for m in MODULES)
     body = f'''<main id="content">
@@ -161,11 +166,12 @@ def index_page():
       <div class="tr-start card">
         <div>
           <p class="eyebrow" data-start-eyebrow>Your training</p>
-          <p class="tr-start-t" data-start-text>About {total} minutes in total. Do it in one go, or one module at a time: your place is kept in this browser.</p>
+          <p class="tr-start-t" data-start-text>Set aside about an hour in total. Do it in one go, or one module at a time: your place is kept in this browser.</p>
         </div>
-        <a class="btn tr-go" href="{MODULES[0]['num']}-{MODULES[0]['slug']}/" data-start-training>Start your training</a>
+        <a class="btn tr-go" href="{MODULES[0]['num']}-{MODULES[0]['slug']}/#training" data-start-training>Start your training</a>
       </div>
       {track(None, '')}
+      <p class="tr-links"><a href="final-check/">Take the final check</a> <span aria-hidden="true">·</span> <a href="../verify/">Check a certificate</a></p>
       <ul class="ln-facts"><li><b>{len(MODULES)} modules</b><span>about 12 to 15 minutes each</span></li><li><b>Hands-on</b><span>real scenarios and simulations</span></li><li><b>Final check</b><span>10 questions, 80% to pass</span></li><li><b>Certificate</b><span>your employer can verify it</span></li></ul>
       <h2 class="ln-sub">The modules</h2>
       <div class="ln-grid">{cards}</div>

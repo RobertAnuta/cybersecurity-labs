@@ -19,6 +19,8 @@ const markTrack = () => {
     c.classList.toggle('is-done', ok);
     const tag = c.querySelector('.ln-done');
     if (tag) tag.hidden = !ok;
+    const go = c.querySelector('[data-go-text]');
+    if (go) go.textContent = `${ok ? 'Review' : 'Start'} module ${c.dataset.module}`;
   });
   const go = document.querySelector('[data-start-training]');
   if (go && cards.length) {
@@ -78,7 +80,7 @@ markTrack();
   // Reading time: Next unlocks after roughly 70% of the time an average adult takes to read the step
   // (about 238 words a minute). Steps seen before unlock straight away.
   const WPM = 238;
-  const FACTOR = 0.7;
+  const FACTOR = 0.63; // about 70% of average reading time, then 10% less
   const MAX_WAIT = 40;
   const readyAt = new Map();
   let tick = null;
@@ -103,8 +105,10 @@ markTrack();
     const last = at === steps.length - 1;
     next.hidden = last;
     if (isQuiz(s)) {
+      next.classList.remove('is-waiting');
       next.textContent = 'Finish the module';
       next.disabled = !passed;
+      next.title = passed ? '' : 'Pass the quick check to finish the module';
     } else {
       if (!readyAt.has(at) && s.querySelector('[data-lab]')) readyAt.set(at, 0);
       if (!readyAt.has(at)) {
@@ -130,9 +134,10 @@ markTrack();
       const prog = s.querySelector('[data-win-progress]');
       if (prog) prog.textContent = n >= 6 ? 'All six modules done. One step left: the final check and your certificate.' : `${n} of 6 modules done. Keep going: the final check and your certificate come after Module 06.`;
     }
+    s.scrollTop = 0;
     if (focus) {
-      s.querySelector('h2')?.focus();
-      root.scrollIntoView({ block: 'start', behavior: 'smooth' });
+      s.querySelector('h2')?.focus({ preventScroll: true });
+      (document.getElementById('training') || root).scrollIntoView({ block: 'start', behavior: 'smooth' });
     }
   }
 
@@ -190,35 +195,86 @@ markTrack();
   // Knowledge check
   const quiz = root.querySelector('.ln-quiz');
   if (quiz) {
+    // One question at a time, like a real online test. Results only at the end; a fail restarts from question 1.
     const qs = [...quiz.querySelectorAll('.ln-q')];
+    const passMark = Number(root.dataset.pass || 4);
     const result = quiz.querySelector('.ln-result');
+    const count = quiz.querySelector('.qz-count');
+    const dots = [...quiz.querySelectorAll('.qz-dots li')];
+    const qPrev = quiz.querySelector('[data-qz-prev]');
+    const qNext = quiz.querySelector('[data-qz-next]');
+    const qSubmit = quiz.querySelector('[data-qz-submit]');
+    const nav = quiz.querySelector('.qz-nav');
+    const bar = quiz.querySelector('.qz-bar');
+    let qi = 0;
+    const shuffle = (q) => {
+      const labels = [...q.querySelectorAll('label')];
+      for (let i = labels.length - 1; i > 0; i -= 1) { const j = Math.floor(Math.random() * (i + 1)); [labels[i], labels[j]] = [labels[j], labels[i]]; }
+      const why = q.querySelector('.ln-why');
+      labels.forEach((l) => q.insertBefore(l, why));
+    };
+    const answered = (q) => Boolean(q.querySelector('input:checked'));
+    const showQ = (i, focus) => {
+      qi = i;
+      qs.forEach((q, k) => { q.hidden = k !== i; });
+      count.textContent = `Question ${i + 1} of ${qs.length}`;
+      dots.forEach((d, k) => { d.className = k === i ? 'now' : (answered(qs[k]) ? 'done' : ''); });
+      qPrev.disabled = i === 0;
+      const last = i === qs.length - 1;
+      qNext.hidden = last;
+      qSubmit.hidden = !last;
+      qNext.disabled = !answered(qs[i]);
+      qSubmit.disabled = !qs.every(answered);
+      if (focus) qs[i].querySelector('input')?.focus();
+    };
+    const start = () => {
+      passed = false;
+      qs.forEach((q) => {
+        q.classList.remove('q-right', 'q-wrong', 'q-review');
+        q.querySelectorAll('input').forEach((x) => { x.checked = false; x.disabled = false; });
+        q.querySelector('.ln-why').classList.remove('show');
+        shuffle(q);
+      });
+      result.innerHTML = '';
+      result.className = 'ln-result';
+      nav.hidden = false;
+      bar.hidden = false;
+      quiz.classList.remove('is-done');
+      showQ(0, false);
+      show(at, false);
+    };
+    quiz.addEventListener('change', () => { showQ(qi, false); });
+    qPrev.addEventListener('click', () => showQ(qi - 1, true));
+    qNext.addEventListener('click', () => showQ(qi + 1, true));
     quiz.addEventListener('submit', (e) => {
       e.preventDefault();
+      if (!qs.every(answered)) return;
       let score = 0;
-      let missing = 0;
       qs.forEach((q) => {
-        const sel = q.querySelector('input:checked');
-        q.classList.remove('q-right', 'q-wrong');
-        q.querySelector('.ln-why').classList.remove('show');
-        if (!sel) { missing += 1; return; }
-        const ok = sel.value === q.dataset.answer;
+        const ok = q.querySelector('input:checked').value === q.dataset.answer;
         if (ok) score += 1;
         q.classList.add(ok ? 'q-right' : 'q-wrong');
-        q.querySelector('.ln-why').classList.add('show');
+        q.querySelectorAll('input').forEach((x) => { x.disabled = true; });
       });
-      if (missing) {
-        result.textContent = `Answer all ${qs.length} questions first (${missing} left).`;
-        result.className = 'ln-result';
-        return;
-      }
       passed = score >= passMark;
-      result.textContent = passed
-        ? `${score} of ${qs.length}. Well done: module complete.`
-        : `${score} of ${qs.length}. You need ${passMark} to pass. Read the explanations, change your answers and check again.`;
+      nav.hidden = true;
+      bar.hidden = true;
+      quiz.classList.add('is-done');
+      if (passed) {
+        qs.forEach((q) => { q.hidden = false; q.classList.add('q-review'); q.querySelector('.ln-why').classList.add('show'); });
+        result.innerHTML = `<p class="qz-score"><b>${score} of ${qs.length}</b> Passed. Well done: module complete.</p><p>Your answers are below with a short explanation. Press <b>Finish the module</b> when you're ready.</p>`;
+      } else {
+        qs.forEach((q) => { q.hidden = true; });
+        const missed = qs.filter((q) => q.classList.contains('q-wrong'))
+          .map((q) => `<li>${q.querySelector('.q-t').textContent}</li>`).join('');
+        result.innerHTML = `<p class="qz-score"><b>${score} of ${qs.length}</b> Not this time. You need ${passMark} to pass.</p><p>Have another look at these before you try again:</p><ul class="qz-missed">${missed}</ul><button class="btn" type="button" data-qz-again>Start the check again</button>`;
+        result.querySelector('[data-qz-again]').addEventListener('click', () => { start(); qs[0].querySelector('input')?.focus(); });
+      }
       result.className = `ln-result ${passed ? 'good' : 'retry'}`;
       result.focus();
       show(at, false);
     });
+    start();
   }
 
   // Certificate

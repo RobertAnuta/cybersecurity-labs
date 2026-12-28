@@ -106,6 +106,16 @@ document.documentElement.classList.add('js');
       if (!k) return;
       rows[k.textContent.trim().toLowerCase()] = p.textContent.slice(k.textContent.length).trim();
     });
+    // Not an email (a system notice or a settings screen): show it as a notification, with no subject line.
+    if (!rows.subject) {
+      const src = rows.from || rows.notice || 'Notification';
+      const msg = rows.message || (rows.from ? rows.notice : '') || '';
+      box.classList.add('is-ntf');
+      head.classList.add('nt-head');
+      head.innerHTML = `<div class="nt"><span class="nt-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 1 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div class="nt-t"><p class="nt-src">${esc(src)} <span class="mx-tag">Training example</span></p>${msg ? `<p class="nt-msg">${esc(msg)}</p>` : ''}</div></div>`;
+      box.querySelector('.mail-body')?.classList.add('ctx');
+      return;
+    }
     const from = rows.from || '';
     const m = from.match(/^(.*?)\s*<([^>]+)>\s*$/);
     const name = (m ? m[1] : from).replace(/^"|"$/g, '').trim() || 'Unknown sender';

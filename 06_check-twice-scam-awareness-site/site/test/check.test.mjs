@@ -33,10 +33,30 @@ const submit = (body, headers = {}) =>
     body: JSON.stringify(body),
   });
 
-async function start(env) {
+// A test clock: start() moves time on by 31 seconds, as if the person took time over the questions.
+const realNow = Date.now;
+let offset = 0;
+Date.now = () => realNow() + offset;
+
+async function startNoWait(env) {
   const res = await worker.fetch(get('/api/check/start'), env);
   return res.json();
 }
+async function start(env) {
+  const data = await startNoWait(env);
+  offset += 31 * 1000;
+  return data;
+}
+
+test('answers sent within 30 seconds of starting are refused, with no certificate', async () => {
+  const env = makeEnv();
+  const { paper } = await startNoWait(env);
+  const res = await worker.fetch(submit({ paper, answers: ANSWERS, turnstile: 'tok' }), env);
+  assert.equal(res.status, 429);
+  const out = await res.json();
+  assert.equal(out.error, 'too_fast');
+  assert.equal(out.certificate, undefined);
+});
 
 test('a paper has 10 questions and never includes the answers', async () => {
   const data = await start(makeEnv());

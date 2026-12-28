@@ -97,8 +97,26 @@
       });
       list.append(fs);
     });
-    updateProgress();
+    $('[data-dots]').innerHTML = paper.questions.map(() => '<li></li>').join('');
+    showQ(0, false);
     mountBotCheck();
+  }
+
+  // One question at a time, like a real online test.
+  let qi = 0;
+  function showQ(i, focus) {
+    const sets = [...root.querySelectorAll('.fc-q')];
+    qi = Math.max(0, Math.min(sets.length - 1, i));
+    const a = answers();
+    sets.forEach((fs, k) => { fs.hidden = k !== qi; });
+    [...root.querySelectorAll('[data-dots] li')].forEach((d, k) => { d.className = k === qi ? 'now' : (paper.questions[k].id in a ? 'done' : ''); });
+    $('[data-progress]').textContent = `Question ${qi + 1} of ${sets.length}`;
+    const last = qi === sets.length - 1;
+    $('[data-fc-prev]').disabled = qi === 0;
+    $('[data-fc-next]').hidden = last;
+    $('[data-fc-next]').disabled = !(paper.questions[qi].id in a);
+    $('[data-fc-last]').hidden = !last;
+    if (focus) sets[qi].querySelector('input')?.focus();
   }
 
   function answers() {
@@ -110,10 +128,7 @@
     return out;
   }
 
-  function updateProgress() {
-    const n = Object.keys(answers()).length;
-    $('[data-progress]').textContent = `${n} of ${paper.questions.length} answered`;
-  }
+  function updateProgress() { showQ(qi, false); }
 
   function mountBotCheck() {
     token = '';
@@ -144,8 +159,8 @@
     const a = answers();
     if (Object.keys(a).length < paper.questions.length) {
       err.textContent = 'Please answer every question.';
-      const first = paper.questions.find((q) => !(q.id in a));
-      root.querySelector(`input[name="${first.id}"]`).focus();
+      const first = paper.questions.findIndex((q) => !(q.id in a));
+      showQ(first, true);
       return;
     }
     if (!token) { err.textContent = 'Please wait a moment for the security check to finish, then try again.'; return; }
@@ -160,7 +175,10 @@
       if (!res.ok) {
         err.textContent = res.error === 'paper_expired'
           ? 'This paper has expired. Please start a new one; it will not count as an attempt.'
-          : "We couldn't mark your answers. Please try again.";
+          : res.error === 'too_fast'
+            ? 'That was very quick. Take a moment to read each question, then submit again. This did not count as an attempt.'
+            : "We couldn't mark your answers. Please try again.";
+        btn.disabled = false;
         if (window.turnstile && widget !== null) window.turnstile.reset(widget);
         token = window.ctApi ? 'preview' : '';
         return;
@@ -215,7 +233,22 @@
   function renderCertificate(cert) {
     const name = $('[data-name]');
     const out = root.querySelectorAll('[data-cert-name]');
-    const sync = () => out.forEach((el) => { el.textContent = name.value.trim() || 'Your name'; });
+    const box = $('[data-name-box]');
+    const nameErr = $('[data-name-err]');
+    const sync = () => {
+      const v = name.value.trim();
+      out.forEach((el) => { el.textContent = v || 'Your name'; el.classList.toggle('is-empty', !v); });
+      box.classList.toggle('is-filled', Boolean(v));
+      if (v) { nameErr.textContent = ''; name.removeAttribute('aria-invalid'); }
+    };
+    const needName = () => {
+      if (name.value.trim()) return true;
+      nameErr.textContent = 'Please type your name first. It appears on your printed certificate.';
+      name.setAttribute('aria-invalid', 'true');
+      box.scrollIntoView({ block: 'center' });
+      name.focus();
+      return false;
+    };
     name.addEventListener('input', sync);
     sync();
     root.querySelectorAll('[data-cert-date]').forEach((el) => { el.textContent = fmtDate(cert.date); });
@@ -236,7 +269,7 @@
       certUrl: url, certId: cert.code,
     }).forEach(([k, v]) => li.searchParams.set(k, v));
     $('[data-linkedin]').href = li.toString();
-    $('[data-print]').onclick = () => window.print();
+    $('[data-print]').onclick = () => { if (needName()) window.print(); };
     $('[data-badge]').onclick = () => downloadBadge(cert);
     $('[data-copy]').onclick = async () => {
       try { await navigator.clipboard.writeText(url); $('[data-copied]').textContent = 'Link copied.'; }
@@ -290,6 +323,8 @@
   $('[data-start]').addEventListener('click', startPaper);
   $('[data-form]').addEventListener('submit', submit);
   $('[data-form]').addEventListener('change', updateProgress);
+  $('[data-fc-prev]').addEventListener('click', () => showQ(qi - 1, true));
+  $('[data-fc-next]').addEventListener('click', () => showQ(qi + 1, true));
   $('[data-retry]').addEventListener('click', () => { renderIntro(); show('intro'); });
   const prev = $('[data-show-previous]');
   if (prev) prev.addEventListener('click', () => {

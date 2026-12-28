@@ -10,6 +10,8 @@
 import { QUESTIONS, TOPICS, CONTENT_VERSION, PASS_MARK, QUESTIONS_PER_PAPER } from './questions.js';
 
 const PAPER_MAX_AGE_MS = 3 * 60 * 60 * 1000;
+// Nobody honestly answers 10 questions this fast. Faster submissions are scripts, so they get no certificate.
+export const PAPER_MIN_AGE_MS = 30 * 1000;
 const EPOCH = Date.UTC(2026, 0, 1);
 const DAY_MS = 24 * 60 * 60 * 1000;
 const VALID_DAYS = 365;

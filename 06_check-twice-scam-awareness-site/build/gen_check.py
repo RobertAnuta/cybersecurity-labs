@@ -62,12 +62,16 @@ CHECK = f'''<main class="band" id="content">
     </section>
 
     <section data-view="paper" hidden aria-labelledby="h-paper">
-      <h2 id="h-paper">Answer all 10 questions</h2>
-      <p class="fine" data-progress aria-live="polite"></p>
+      <h2 id="h-paper">Final check: 10 questions</h2>
+      <div class="qz-bar"><p class="qz-count" data-progress aria-live="polite"></p><ol class="qz-dots" aria-hidden="true" data-dots></ol></div>
       <form data-form novalidate>
         <div data-questions></div>
-        <div class="fc-bot" data-turnstile></div>
-        <button class="btn" type="submit" data-submit>Mark my answers</button>
+        <div class="qz-nav"><button class="btn ghost" type="button" data-fc-prev>Previous question</button><button class="btn" type="button" data-fc-next disabled>Next question</button></div>
+        <div class="fc-last" data-fc-last hidden>
+          <p class="fine">That was the last question. You can go back and change any answer before you submit.</p>
+          <div class="fc-bot" data-turnstile></div>
+          <button class="btn" type="submit" data-submit>Submit my answers</button>
+        </div>
         <p class="err" data-submit-error role="alert"></p>
         <p class="fine">A quick security check runs in the background to stop automated guessing, usually with no puzzles.</p>
       </form>
@@ -88,11 +92,14 @@ CHECK = f'''<main class="band" id="content">
       </div>
 
       <div data-pass hidden>
-        <div class="field fc-name no-print">
-          <label class="label" for="fc-name">Your name for the certificate (optional)</label>
-          <p class="hint" id="fc-name-hint">It's only printed on your copy. It never leaves this device.</p>
-          <input id="fc-name" type="text" autocomplete="name" maxlength="60" aria-describedby="fc-name-hint" data-name>
+        <div class="fc-name no-print" data-name-box>
+          <p class="fc-name-step">Step 1 of 2</p>
+          <label class="fc-name-label" for="fc-name">Type your full name for your certificate</label>
+          <input id="fc-name" type="text" autocomplete="name" maxlength="60" required aria-required="true" aria-describedby="fc-name-hint fc-name-err" placeholder="For example, Sam Taylor" data-name>
+          <p class="fc-name-hint" id="fc-name-hint">Your name is only added to your copy, on this device. Check Twice never saves, stores or sends it. It is not part of the certificate code.</p>
+          <p class="fc-name-err" id="fc-name-err" aria-live="polite" data-name-err></p>
         </div>
+        <p class="fc-name-step no-print">Step 2 of 2: save or share your certificate</p>
 
         <div class="fc-cert" aria-label="Certificate">
           <p class="fc-cert-brand">CHECK <span class="twice">TWICE</span></p>

@@ -772,3 +772,79 @@ button.term:focus-visible{outline:3px solid var(--focus);outline-offset:2px;bord
 .method>div::before{content:"Step " counter(safe)}
 @media (max-width:860px){.method:not(.method-2)>div{display:block;text-align:center;padding:18px 20px 20px}.method:not(.method-2)>div::before{position:static;display:block;margin:0 0 6px}.method:not(.method-2) p{margin-top:8px}.method:not(.method-2)>div:not(:last-child)::after{left:50%;transform:translateX(-50%) rotate(90deg)}}
 .method.method-2>div{display:block;text-align:center;padding:18px 20px 20px}.method.method-2>div::before{position:static;display:block;margin:0 0 6px}.method.method-2 p{margin-top:8px}.method.method-2>div:not(:last-child)::after{left:50%;transform:translateX(-50%) rotate(90deg)}
+/* Module quick check: one question at a time */
+.ln-q legend span.q-t{flex:1;width:auto;height:auto;display:block;background:none;border-radius:0;color:inherit;font-size:inherit;place-items:normal}
+.ln-q legend{float:left;width:100%;padding:0;margin:0 0 10px}.ln-q legend+*{clear:both}
+.ln-quiz .ln-q{padding:20px;background:rgba(7,11,20,.55);border-color:rgba(56,189,248,.35)}
+.ln-quiz .ln-q label{min-height:48px}
+.qz-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px}.qz-count{margin:0;font:700 15px/1 "Barlow Condensed","Arial Narrow",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#7DD3FC}
+.qz-dots{list-style:none;display:flex;gap:6px;margin:0;padding:0}.qz-dots li{width:26px;height:6px;border-radius:3px;background:rgba(148,163,184,.3)}.qz-dots li.done{background:var(--green)}.qz-dots li.now{background:var(--cta)}
+.qz-nav{display:flex;justify-content:space-between;gap:10px;margin:14px 0 0;flex-wrap:wrap}
+.qz-score{font-size:18px}.qz-score b{display:block;font:400 44px/1.1 "Gloock",Georgia,serif;color:var(--cta)}.ln-result.good .qz-score b{color:var(--ok)}
+.qz-missed{margin:6px 0 16px;padding-left:20px;display:grid;gap:6px}
+.ln-quiz.is-done .ln-q{margin-bottom:12px}
+.ln-quiz .ln-q.q-review input{accent-color:var(--ok)}
+.ln-next:disabled:not(.is-waiting){opacity:.4;cursor:not-allowed;filter:grayscale(.6)}
+.btn:disabled{cursor:not-allowed}
+/* Certificate name: clearly needed, clearly private */
+.fc-name{margin:18px 0 10px;padding:18px 20px;border:2px solid var(--cta);border-radius:14px;background:rgba(245,158,11,.08);box-shadow:0 0 0 4px rgba(245,158,11,.12)}
+.fc-name.is-filled{border-color:var(--ok);background:rgba(52,211,153,.07);box-shadow:none}
+.fc-name-step{margin:0 0 6px;font:700 13px/1 "Barlow Condensed","Arial Narrow",sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#7DD3FC}
+.fc-name-label{display:block;font-weight:700;font-size:19px;margin:0 0 10px}
+.fc-name input{font-size:20px;padding:14px 16px;border-color:var(--cta)}.fc-name.is-filled input{border-color:var(--ok)}
+.fc-name input::placeholder{color:#64748B}
+.fc-name-hint{margin:10px 0 0;font-size:15px;color:var(--muted)}
+.fc-name-err{margin:6px 0 0;color:#FCA5A5;font-weight:700}.fc-name-err:empty{display:none}
+.fc-name+.fc-name-step{margin:18px 0 10px}
+.fc-cert-name.is-empty{color:#94A3B8;font-style:italic}
+@media print{.fc-cert-name.is-empty{color:inherit;font-style:normal}}
+/* Training spotlight: the module fits the screen, the step scrolls inside it, Back and Next always in view */
+.ln-spot{scroll-margin-top:8px}.ln-band{padding-top:12px}
+.ln-spot .tr{margin:0 0 12px}
+@media (min-height:560px){
+  .ln.js{display:flex;flex-direction:column;height:calc(100dvh - 104px);min-height:460px;max-height:920px}
+  .ln.js .ln-top{flex:none}
+  .ln.js .ln-step{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(56,189,248,.5) transparent}
+  .ln.js .ln-nav{flex:none;background:rgba(7,11,20,.8)}
+}
+@media (max-width:640px){.ln-spot .tr{margin-bottom:28px}}
+/* Learn cards: time and simulation on one line, Completed written on the card's green bottom edge */
+.ln-card{position:relative;overflow:hidden}
+.ln-meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:4px}.ln-meta .ln-mins{margin:0}
+.ln-chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;border:1px solid rgba(245,158,11,.7);background:rgba(245,158,11,.12);color:#FCD34D;font-size:13px;font-weight:700;line-height:1.3}
+.ln-chip::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--cta)}
+.ln-card.is-done{border-color:#047857;border-width:2px;padding-bottom:52px}
+.ln-card .ln-done{position:absolute;left:0;right:0;bottom:0;margin:0;padding:9px 12px;border-radius:0;background:#047857;color:#fff;text-align:center;font:700 14px/1 "Barlow Condensed","Arial Narrow",sans-serif;letter-spacing:.14em;text-transform:uppercase}
+.ln-card .ln-done::before{content:"\2713  "}
+.tr-links{margin:-4px 0 18px;text-align:center;font-weight:700}.tr-links a{color:#7DD3FC}
+/* Helpful context in scenarios: a clear tip box, not loose text */
+.sc-note{display:flex;gap:12px;align-items:baseline;font-style:normal;font-size:15px;color:var(--ink);background:rgba(56,189,248,.1);border:1px solid rgba(56,189,248,.4);border-left:4px solid #38BDF8;border-radius:10px;padding:10px 14px;margin:12px 0 0}
+.sc-note::before{content:"Context";flex:none;font:700 12px/1.6 "Barlow Condensed","Arial Narrow",sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#7DD3FC}
+.mailx .sc-note{margin:0 16px 16px;background:#EFF6FF;color:#0F172A;border-color:#BFDBFE;border-left-color:#0369A1;border-top:1px solid #BFDBFE}
+.mailx .sc-note::before{color:#0369A1}
+/* Notifications that are not emails */
+.mailx.is-ntf .nt-head{padding:16px;border-bottom:0}
+.nt{display:flex;gap:14px;align-items:flex-start;padding:14px 16px;border-radius:14px;background:#F1F5F9;border:1px solid #CBD5E1;box-shadow:0 6px 18px rgba(15,23,42,.12)}
+.nt-ic{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:10px;background:#0369A1;color:#fff}.nt-ic svg{width:22px;height:22px}
+.nt-t p{margin:0}.nt-src{font-size:14px;color:#475569;font-weight:700}.nt-msg{margin-top:4px!important;font-size:17px;font-weight:700;color:#0F172A}
+.mailx.is-ntf .mail-body.ctx{margin:0 16px 12px;padding:10px 14px;border-radius:10px;background:#EFF6FF;border:1px solid #BFDBFE;border-left:4px solid #0369A1;color:#0F172A;font-size:15px}
+.mailx.is-ntf .mail-body.ctx p{margin:0}
+.mailx.is-ntf .mail-body.ctx::before{content:"What's happening";display:block;font:700 12px/1.6 "Barlow Condensed","Arial Narrow",sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#0369A1}
+/* AI chats */
+.sc-ai .chat{background:#F8FAFC;border:1px solid #CBD5E1;border-radius:16px;padding:14px;color:#0F172A;display:grid;gap:10px}
+.chat-app{margin:0 0 2px;font-size:13px;font-weight:700;color:#475569;text-align:center}
+.chat-msg{display:flex;gap:10px;max-width:86%}.chat-msg p{margin:0}
+.chat-msg.me{justify-self:end;flex-direction:column;align-items:flex-end}.chat-msg.me p{background:#0369A1;color:#fff;padding:10px 14px;border-radius:18px 18px 4px 18px}
+.chat-msg.ai{justify-self:start}.chat-msg.ai>div{background:#fff;border:1px solid #E2E8F0;padding:10px 14px;border-radius:18px 18px 18px 4px;box-shadow:0 2px 6px rgba(15,23,42,.06)}.chat-msg.ai>div p+p{margin-top:8px}
+.chat-av{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#6D28D9,#0369A1);color:#fff;font-size:12px;font-weight:700}
+.chat-file{display:inline-flex;align-items:center;gap:6px;font-size:13px;padding:6px 10px;border-radius:10px;background:#E2E8F0;color:#0F172A}.chat-file::before{content:"";width:12px;height:14px;border-radius:2px;background:#B91C1C}
+.chat-compose{display:flex;gap:10px;align-items:flex-end;border:1px solid #CBD5E1;border-radius:14px;background:#fff;padding:10px 12px}.chat-compose p{margin:0;flex:1;color:#0F172A}.chat-compose p::after{content:"";display:inline-block;width:2px;height:1.1em;margin-left:2px;vertical-align:-3px;background:#0369A1;animation:caret 1s steps(1) infinite}
+.chat-send{flex:none;padding:6px 12px;border-radius:999px;background:#0369A1;color:#fff;font-size:13px;font-weight:700}
+@keyframes caret{50%{opacity:0}}@media (prefers-reduced-motion:reduce){.chat-compose p::after{animation:none}}
+/* Recap: plain bold step names */
+.method strong.plain{font:700 20px/1.25 "Inter",system-ui,sans-serif;color:var(--green);white-space:normal}
+/* Anything marked hidden stays hidden, whatever its layout style */
+[hidden]{display:none!important}
+.sc-ai .chat{font-size:16px;line-height:1.45}.chat-msg.me p,.chat-msg.ai>div{font-size:16px}
+@media (max-width:520px){.chat-msg{max-width:92%}.sc-ai .chat{padding:10px}}
+.mailx.is-ntf .mail-head{background:#fff;padding:16px 16px 12px}
