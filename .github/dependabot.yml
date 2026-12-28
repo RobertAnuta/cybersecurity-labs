@@ -1,13 +1,15 @@
+# Dependabot is used for reports only. open-pull-requests-limit: 0 stops it opening update pull requests;
+# vulnerable dependencies still show up as Dependabot alerts (Security tab) once alerts are switched on.
+# Updates are reviewed and applied by hand.
 version: 2
 updates:
   - package-ecosystem: npm
     directory: /06_check-twice-scam-awareness-site/site
     schedule:
       interval: weekly
-    groups:
-      check-twice-dev:
-        patterns: ["*"]
+    open-pull-requests-limit: 0
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: monthly
+    open-pull-requests-limit: 0
