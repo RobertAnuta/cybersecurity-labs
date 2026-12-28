@@ -8,7 +8,7 @@ ROOT = pathlib.Path('/home/claude/human-circuit-site/public')
 TODAY = datetime.date.today().isoformat()
 PUBLISHED = '2026-12-01'
 ORG = {'@type': 'Organization', '@id': SITE + '/#org', 'name': 'Check Twice', 'url': SITE + '/',
-       'logo': SITE + '/favicon.svg', 'email': 'hello.checktwice@gmail.com',
+       'logo': SITE + '/favicon.svg',
        'description': 'A free, independent project that supports UK businesses to spot, stop and report scams.',
        'areaServed': {'@type': 'Country', 'name': 'United Kingdom'}}
 

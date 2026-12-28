@@ -515,3 +515,17 @@ a.ln-card:hover{border-color:var(--green)}
 .contact select:hover{border-color:var(--green)}
 .contact select:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
 .contact select option{background:var(--soft);color:var(--ink)}
+/* Visually hidden text for screen readers */
+.vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+/* Real link address, shown at the bottom of the screen like a browser's status bar */
+.linkbar{position:fixed;left:0;bottom:0;z-index:1000;max-width:min(92vw,640px);display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;padding:6px 12px;background:#F1F5F9;color:#0F172A;border:1px solid #CBD5E1;border-left:0;border-bottom:0;border-radius:0 8px 0 0;font:500 14px/1.35 "Inter",system-ui,sans-serif;box-shadow:0 -2px 10px rgba(0,0,0,.35);pointer-events:none}
+.linkbar[hidden]{display:none}
+.linkbar span{overflow-wrap:anywhere}
+.linkbar b{font-weight:700;color:#B45309}
+/* Reading timer: the Next button fills up while it waits */
+.ln-next{position:relative;overflow:hidden}
+.ln-next.is-waiting:disabled{opacity:1;cursor:wait;background:var(--raise);border-color:var(--line);color:var(--muted)}
+.ln-next.is-waiting::after{content:"";position:absolute;left:0;bottom:0;height:4px;width:100%;background:var(--green);transform-origin:left;transform:scaleX(0);animation:ct-wait var(--wait,10s) linear forwards}
+@keyframes ct-wait{to{transform:scaleX(1)}}
+@media (prefers-reduced-motion:reduce){.ln-next.is-waiting::after{animation:none;display:none}}
+@media print{.linkbar{display:none!important}}
