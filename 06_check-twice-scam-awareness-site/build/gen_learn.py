@@ -41,7 +41,9 @@ def concept_step(i, n, title, paras, points, num=None):
     fig = FIGS.get((num, i), '')
     il = ILLUS.get((num, i))
     if il:
-        ps = f'<div class="ln-lede"><img class="ln-illo" src="../../assets/learn/{il[0]}" width="720" height="720" alt="{html.escape(il[1])}" decoding="async"><div>{ps}</div></div>'
+        img = f'../../assets/learn/{il[0]}'
+        ps = (f'<div class="ln-lede"><img class="ln-illo" src="{img}-720.webp" srcset="{img}-360.webp 360w, {img}-720.webp 720w" '
+              f'sizes="(max-width: 640px) 300px, 260px" width="720" height="720" alt="{html.escape(il[1])}" loading="lazy" decoding="async"><div>{ps}</div></div>')
     return f'''<section class="ln-step" aria-labelledby="c{i}-h"><p class="ln-kind">Key idea {i} of {n}</p><h2 id="c{i}-h" tabindex="-1">{title}</h2>
       <div class="ln-body">{ps}{fig}{'' if fig else pts}</div>
     </section>'''

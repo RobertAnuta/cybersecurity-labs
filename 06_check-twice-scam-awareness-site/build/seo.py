@@ -55,6 +55,7 @@ def graph_for(url, title, desc, doc):
             if meta.get('duration'):
                 page['video']['duration'] = meta['duration']
     elif re.match(r'^/learn/\d\d-[a-z-]+/$', path):
+        pics = [SITE + '/assets/learn/' + f for f in dict.fromkeys(re.findall(r'src="(?:\.\./)+assets/learn/([a-z0-9-]+-720\.webp)"', doc))]
         mins = re.search(r'about (\d+) minutes', doc)
         page = {'@type': 'Course', 'name': title, 'description': desc, 'url': url, 'inLanguage': 'en-GB',
                 'provider': ORG, 'isAccessibleForFree': True, 'educationalLevel': 'Beginner',
@@ -62,6 +63,8 @@ def graph_for(url, title, desc, doc):
                 'offers': {'@type': 'Offer', 'price': 0, 'priceCurrency': 'GBP', 'category': 'Free'},
                 'hasCourseInstance': {'@type': 'CourseInstance', 'courseMode': 'online',
                                       'courseWorkload': f'PT{mins.group(1) if mins else 15}M'}}
+        if pics:
+            page['image'] = pics
     g.append(page)
     bc = crumbs(url, title)
     if bc:
@@ -77,6 +80,12 @@ for p in pages:
     title = text(re.search(r'<title>(.*?)</title>', doc, re.S).group(1)).replace(' | Check Twice', '')
     desc = text(re.search(r'<meta name="description" content="([^"]*)"', doc).group(1))
     noindex = 'noindex' in doc
+    share = (f'{SITE}/assets/og-image.png', 'Check Twice: Small checks. Safer business. Stop, Ask, Find out, Expose it.')
+    mm = re.match(r'^/learn/(\d\d)-[a-z-]+/$', url[len(SITE):])
+    if mm and (ROOT / 'assets' / 'learn' / f'share-module-{mm.group(1)}.jpg').exists():
+        alt1 = re.search(r'<img class="ln-illo"[^>]* alt="([^"]*)"', doc)
+        share = (f'{SITE}/assets/learn/share-module-{mm.group(1)}.jpg', html.unescape(alt1.group(1)) if alt1 else title)
+    imgs = [(SITE + '/assets/learn/' + f, html.unescape(a)) for f, a in re.findall(r'<img class="ln-illo" src="(?:\.\./)+assets/learn/([a-z0-9-]+-720\.webp)"[^>]* alt="([^"]*)"', doc)]
     e = lambda s: html.escape(s, quote=True)
     block = [f'<link rel="canonical" href="{url}">',
              '<meta property="og:site_name" content="Check Twice">',
@@ -84,21 +93,21 @@ for p in pages:
              f'<meta property="og:title" content="{e(title)}">',
              f'<meta property="og:description" content="{e(desc)}">',
              f'<meta property="og:url" content="{url}">',
-             f'<meta property="og:image" content="{SITE}/assets/og-image.png">',
+             f'<meta property="og:image" content="{share[0]}">',
              '<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">',
-             '<meta property="og:image:alt" content="Check Twice: Small checks. Safer business. Stop, Ask, Find out, Expose it.">',
+             f'<meta property="og:image:alt" content="{e(share[1])}">',
              '<meta property="og:locale" content="en_GB">',
              '<meta name="twitter:card" content="summary_large_image">',
              '<meta name="theme-color" content="#070B14">']
     if not noindex:
         block.append('<script type="application/ld+json">' + json.dumps(graph_for(url, title, desc, doc), ensure_ascii=False).replace('</', '<\\/') + '</script>')
-        sitemap.append((url, '1.0' if url == SITE + '/' else '0.8'))
+        sitemap.append((url, '1.0' if url == SITE + '/' else '0.8', imgs))
     tag = '<!-- seo -->\n' + '\n'.join(block) + '\n<!-- /seo -->'
     doc = re.sub(r'(<meta name="description" content="[^"]*">)', lambda m: m.group(1) + '\n' + tag, doc, count=1)
     p.write_text(doc)
 
-xml = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
-xml += [f'  <url><loc>{u}</loc><lastmod>{TODAY}</lastmod><priority>{pr}</priority></url>' for u, pr in sitemap]
+xml = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">']
+xml += [f'  <url><loc>{u}</loc><lastmod>{TODAY}</lastmod><priority>{pr}</priority>' + ''.join(f'<image:image><image:loc>{iu}</image:loc></image:image>' for iu, _a in im) + '</url>' for u, pr, im in sitemap]
 xml.append('</urlset>')
 (ROOT / 'sitemap.xml').write_text('\n'.join(xml) + '\n')
 

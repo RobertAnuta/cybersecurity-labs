@@ -88,10 +88,12 @@ FIGS[('01', 4)] = '''<figure class="fig fig-q3 no-gloss" aria-labelledby="fig-01
   <figcaption id="fig-01-4">Most messages are genuine. The same three questions, every time, take seconds.</figcaption>
 </figure>'''
 
-# Ink illustrations shown beside the text of a key idea: (module, idea) -> (file in assets/learn/, alt text)
+# Ink illustrations shown beside the text of a key idea.
+# (module, idea) -> (file name without extension, alt text). The source PNG goes in /home/claude/incoming/m<module>/<idea>.png;
+# build_images.py turns it into assets/learn/<name>-360.webp and -720.webp, plus a share image per module.
 ILLUS = {
-    ('01', 1): ('m01-1.webp', 'A shadowy hand works an office worker like a puppet, using four strings: a clock, a badge, an alarm bell and a heart.'),
-    ('01', 2): ('m01-2.webp', 'A friendly robot types a perfect email while a hooded scammer peeks over the screen. An office worker checks it with a magnifying glass, finds no mistakes and spots the line "New bank details".'),
-    ('01', 3): ('m01-3.webp', 'An office worker climbs out of a giant phone, turning away from a scammer offering a link and a phone number, and reaches for an ordinary desk phone.'),
-    ('01', 4): ('m01-4.webp', 'A smiling office worker ticks three boxes on a clipboard while an envelope waits nearby.'),
+    ('01', 1): ('scammers-pull-strings-urgency-authority-fear-helpfulness', 'A shadowy hand works an office worker like a puppet, using four strings: a clock, a badge, an alarm bell and a heart.'),
+    ('01', 2): ('ai-written-phishing-email-new-bank-details', 'A friendly robot types a perfect email while a hooded scammer peeks over the screen. An office worker checks it with a magnifying glass, finds no mistakes and spots the line "New bank details".'),
+    ('01', 3): ('step-outside-the-message-call-a-saved-number', 'An office worker climbs out of a giant phone, turning away from a scammer offering a link and a phone number, and reaches for an ordinary desk phone.'),
+    ('01', 4): ('three-quick-checks-before-you-click', 'A smiling office worker ticks three boxes on a clipboard while an envelope waits nearby.'),
 }

@@ -5,6 +5,7 @@ DRAFTS=${1:-}
 cd /home/claude
 python3 gen_library.py
 python3 gen_toolkit.py
+python3 -I build_images.py
 python3 gen_learn.py
 python3 gen_check.py
 python3 gen_articles.py $DRAFTS
