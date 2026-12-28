@@ -128,11 +128,13 @@ document.documentElement.classList.add('js');
       <div class="mx-bar" aria-hidden="true">${icon(ICONS.back)}${icon(ICONS.bin)}<span class="mx-sp"></span>${icon(ICONS.reply)}${icon(ICONS.fwd)}${icon(ICONS.more)}</div>
       <p class="mx-subj">${esc(rows.subject || '(no subject)')} <span class="mx-tag">Training example</span></p>
       <div class="mx-from">
-        <span class="mx-av" style="--h:${hue(name)}" aria-hidden="true">${esc(initials)}</span>
+        <span class="mx-av" aria-hidden="true">${esc(initials)}</span>
         <div class="mx-who"><b>${esc(name)}</b>${addr ? ` <span class="mx-addr">&lt;${esc(addr)}&gt;</span>` : ''}<span class="mx-to">to me</span></div>
         <span class="mx-time">${esc(box.dataset.time || '09:14')}</span>
         <span class="mx-star" aria-hidden="true">${icon(ICONS.star)}</span>
       </div>${extra}`;
+    // Set through the style object, not a style attribute, so the site's Content Security Policy allows it.
+    head.querySelector('.mx-av').style.setProperty('--h', String(hue(name)));
   }
   const run = (root) => root.querySelectorAll && root.querySelectorAll('.mailx').forEach(enhance);
   run(document);

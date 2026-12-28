@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Generates the Learn section (public/learn/): an overview and six interactive modules."""
+from figs import FIGS
 import sys, re, html
 sys.path.insert(0, '/home/claude')
 from gen_library import page, ROOT, LOGO
@@ -34,11 +35,12 @@ def choice_step(kind, title, scene, question, options, correct, explain, clues):
 def kind_label(kind):
     return {'hook': 'Start here', 's1': 'Your turn', 's2': 'Your turn'}.get(kind, '')
 
-def concept_step(i, n, title, paras, points):
+def concept_step(i, n, title, paras, points, num=None):
     ps = ''.join(f'<p>{p}</p>' for p in paras)
     pts = f'<ul class="ln-points">{"".join(f"<li>{x}</li>" for x in points)}</ul>' if points else ''
+    fig = FIGS.get((num, i), '')
     return f'''<section class="ln-step" aria-labelledby="c{i}-h"><p class="ln-kind">Key idea {i} of {n}</p><h2 id="c{i}-h" tabindex="-1">{title}</h2>
-      <div class="ln-body">{ps}{pts}</div>
+      <div class="ln-body">{ps}{fig}{'' if fig else pts}</div>
     </section>'''
 
 FOCUS = {'01': 'Spot phishing and scams', '02': 'Prevent payment fraud', '03': 'Protect your accounts', '04': 'Protect devices and data', '05': 'Use AI safely', '06': 'Respond to an incident'}
@@ -69,7 +71,7 @@ def module_page(m, idx):
     h = m['hook']
     steps.append(choice_step('hook', 'What would you do?', *h))
     for i, c in enumerate(m['concepts'], 1):
-        steps.append(concept_step(i, len(m['concepts']), *c))
+        steps.append(concept_step(i, len(m['concepts']), *c, num=m['num']))
     for k, s in enumerate(m['scenarios'], 1):
         steps.append(choice_step(f's{k}', 'Try this one' if k == 1 else 'One more', *s))
     if m['num'] in LABS:

@@ -101,9 +101,9 @@
 
   /* Passwords: read, investigate two made-up people, then a short test */
   function profile(p) {
-    return '<div class="gp-profile"><p class="gp-tag">Training example: ' + esc(p.first) + ' is a made-up person</p><div class="gp-who"><span class="gp-av" aria-hidden="true" style="background:' + p.colour + '">' + p.initials + '</span><span><b>' + esc(p.name) + '</b><small>' + esc(p.bio) + '</small></span></div>' +
+    return '<div class="gp-profile"><p class="gp-tag">Training example: ' + esc(p.first) + ' is a made-up person</p><div class="gp-who"><span class="gp-av gp-av-' + p.first.toLowerCase() + '" aria-hidden="true">' + p.initials + '</span><span><b>' + esc(p.name) + '</b><small>' + esc(p.bio) + '</small></span></div>' +
       '<ul class="gp-posts">' + p.posts.map(function (x, k) {
-        return '<li class="gp-post" style="--d:' + (k * 0.35) + 's"><svg viewBox="0 0 48 48" aria-hidden="true">' + ICONS[x.ic] + '</svg><div><p>' + esc(x.text) + '</p><small>' + esc(x.when) + ' · Public</small></div></li>';
+        return '<li class="gp-post"><svg viewBox="0 0 48 48" aria-hidden="true">' + ICONS[x.ic] + '</svg><div><p>' + esc(x.text) + '</p><small>' + esc(x.when) + ' · Public</small></div></li>';
       }).join('') + '</ul></div>';
   }
   var JADE = { first: 'Jade', name: 'Jade Fernsby', initials: 'JF', colour: '#9D174D', bio: '@jade.fernsby · Office manager · Southport', posts: POSTS };
