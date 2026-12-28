@@ -179,6 +179,8 @@ function unbase32(code) {
       bits -= 8;
     }
   }
+  // The last character carries one padding bit. It must be zero, so each certificate has exactly one valid spelling.
+  if (bits > 0 && (value & ((1 << bits) - 1)) !== 0) return null;
   return new Uint8Array(out);
 }
 

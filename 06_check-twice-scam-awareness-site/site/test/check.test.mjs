@@ -130,11 +130,25 @@ test('the check fails closed without the signing secret', async () => {
 test('changed, made-up or empty codes do not verify', async () => {
   const env = makeEnv();
   const { code } = await issueCertificate(env);
-  const flip = code.slice(0, -1) + (code.endsWith('0') ? '1' : '0');
-  assert.equal((await verifyCertificate(env, flip)).valid, false);
+  // Change one character in the middle, and separately only the padding bit in the last character.
+  const i = 10;
+  const swap = (c) => (c === '0' ? '1' : '0');
+  const middle = code.slice(0, i) + swap(code[i]) + code.slice(i + 1);
+  assert.equal((await verifyCertificate(env, middle)).valid, false);
+  const B32 = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+  const last = B32[B32.indexOf(code.at(-1)) ^ 1];
+  assert.equal((await verifyCertificate(env, code.slice(0, -1) + last)).valid, false);
   assert.equal((await verifyCertificate(env, 'CT-AAAAA-AAAAA-AAAAA-AAAAA-AAAAA-AAAA')).valid, false);
   assert.equal((await verifyCertificate(env, '')).valid, false);
   assert.equal((await verifyCertificate(makeEnv({ CERT_SECRET: 'other' }), code)).valid, false);
+});
+
+test('codes always verify, whatever random bytes they hold', async () => {
+  const env = makeEnv();
+  for (let n = 0; n < 200; n++) {
+    const { code } = await issueCertificate(env);
+    assert.equal((await verifyCertificate(env, code)).valid, true, code);
+  }
 });
 
 test('codes are read the same in lower case and without dashes', async () => {
