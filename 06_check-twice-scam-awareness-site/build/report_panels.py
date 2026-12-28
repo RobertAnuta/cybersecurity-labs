@@ -74,7 +74,7 @@ PANELS = f'''<div id="panels">
         <div class="nhead"><small>What to do now</small><h2 id="h-clicked">I've already clicked, replied or typed a password</h2></div>
         <p class="calm-note">Don't panic and don't feel silly. Scams are made to fool people. Acting now makes a real difference.</p>
         {strip([('close', 'Close it', "Close the page. Don't type anything else."),
-                ('tell', 'Tell someone today', 'Your manager, or whoever looks after your computers.'),
+                ('tell', 'Tell your manager or IT now', 'So they can check what else might be affected.'),
                 ('key', 'Change the password', 'If you typed one. Open the real app or website yourself, not the link.')])}
         <ol class="steps">
           <li><span><b>Use the same password somewhere else?</b> Change it there too.</span></li>

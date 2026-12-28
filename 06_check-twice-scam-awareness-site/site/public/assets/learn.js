@@ -1,21 +1,91 @@
 // Check Twice Learn modules: one step at a time, scenarios, a short check and a printable certificate.
 // Without JavaScript every step is simply shown in order. Nothing is stored or sent.
+// Training path: six modules in order, then the final check. Progress is kept only in this browser.
+const LN_KEY = 'ct-learn-done';
+const lnDone = () => { try { return JSON.parse(localStorage.getItem(LN_KEY) || '[]'); } catch (e) { return []; } };
+const finalPassed = () => { try { return Boolean((JSON.parse(localStorage.getItem('ct-final-check')) || {}).cert); } catch (e) { return false; } };
+const markTrack = () => {
+  const done = lnDone();
+  const fin = finalPassed();
+  document.querySelectorAll('[data-track] li').forEach((li) => {
+    const ok = li.dataset.k === 'final' ? fin : done.includes(li.dataset.k);
+    li.classList.toggle('is-done', ok);
+    const st = li.querySelector('.tr-state');
+    if (st) st.textContent = ok ? ' (completed)' : '';
+  });
+  const cards = document.querySelectorAll('.ln-card[data-module]');
+  cards.forEach((c) => {
+    const ok = done.includes(c.dataset.module);
+    c.classList.toggle('is-done', ok);
+    const tag = c.querySelector('.ln-done');
+    if (tag) tag.hidden = !ok;
+    const go = c.querySelector('[data-go-text]');
+    if (go) go.textContent = `${ok ? 'Review' : 'Start'} module ${c.dataset.module}`;
+  });
+  const allDone = done.length >= 6;
+  document.querySelectorAll('[data-final-link], .final-cta .btn').forEach((l) => {
+    l.classList.toggle('is-locked', !allDone && !fin);
+    if (l.matches('[data-final-link]')) l.textContent = allDone || fin ? 'Final check' : 'Final check (after the 6 modules)';
+  });
+  const go = document.querySelector('[data-start-training]');
+  if (go && cards.length) {
+    const next = [...cards].find((c) => !done.includes(c.dataset.module));
+    const text = document.querySelector('[data-start-text]');
+    const eyebrow = document.querySelector('[data-start-eyebrow]');
+    if (fin && !next) {
+      go.textContent = 'See your certificate';
+      go.href = 'final-check/';
+      eyebrow.textContent = 'Training complete';
+      text.textContent = 'You have finished all six modules and passed the final check. Well done.';
+    } else if (!next) {
+      go.textContent = 'Take the final check';
+      go.href = 'final-check/';
+      eyebrow.textContent = 'All six modules done';
+      text.textContent = 'One step left: 10 questions, 80% to pass, and your certificate.';
+    } else if (done.length) {
+      go.textContent = `Continue: Module ${next.dataset.module}`;
+      go.href = next.getAttribute('href');
+      eyebrow.textContent = `${done.length} of ${cards.length} modules done`;
+      text.textContent = 'Pick up where you left off.';
+    }
+  }
+};
+markTrack();
+
 (() => {
   const root = document.querySelector('.ln');
   if (!root) return;
+  const scoreOut = root.querySelector('.ln-score');
+  let stopped = 0;
+  const addScore = () => { stopped += 1; scoreOut.hidden = false; scoreOut.textContent = `Scams stopped: ${stopped}`; scoreOut.classList.remove('pop'); void scoreOut.offsetWidth; scoreOut.classList.add('pop'); };
   const steps = [...root.querySelectorAll('.ln-step')];
   const prev = root.querySelector('.ln-prev');
   const next = root.querySelector('.ln-next');
   const bar = root.querySelector('.ln-fill');
   const label = root.querySelector('.ln-count');
   const passMark = Number(root.dataset.pass || 4);
+  const RIGHT_LINES = [
+    'Good call.',
+    'Spot on. Scammer foiled.',
+    "Nicely done. That's checking twice.",
+    'Exactly right. No hook, no catch.',
+    "Sharp eyes. That's the one.",
+  ];
+  const WRONG_LINES = [
+    "Hooked! The best answer is highlighted. That's why we practise here, not with real money.",
+    'Alarm bells! That is the move criminals are hoping for. The safer answer is highlighted.',
+    'Ouch, the scammer wins this round. Have a look at the highlighted answer.',
+    'Not this time. Even careful people fall for this one. The best answer is highlighted.',
+    'Close, but a scammer would be rubbing their hands. The safer answer is highlighted.',
+  ];
+  const pickLine = (list) => list[Math.floor(Math.random() * list.length)];
   let at = 0;
   let passed = false;
 
   // Reading time: Next unlocks after roughly 70% of the time an average adult takes to read the step
   // (about 238 words a minute). Steps seen before unlock straight away.
   const WPM = 238;
-  const FACTOR = 0.7;
+  const FACTOR = 0.63; // about 70% of average reading time, then 10% less
   const MAX_WAIT = 40;
   const readyAt = new Map();
   let tick = null;
@@ -25,7 +95,8 @@
 
   root.classList.add('js');
 
-  const needsAnswer = (s) => s.querySelector('.ln-choice') && !s.querySelector('.ln-choice.answered');
+  const needsAnswer = (s) => (s.querySelector('.ln-choice') && !s.querySelector('.ln-choice.answered')) || (s.querySelector('[data-lab]') && !s.querySelector('[data-lab].lab-done'));
+  root.addEventListener('lab:done', (e) => { if (!e.target._counted) { e.target._counted = true; addScore(); } updateNext(); });
   const isQuiz = (s) => s.classList.contains('quiz-step');
   const isCert = (s) => s.classList.contains('cert-step');
 
@@ -39,9 +110,12 @@
     const last = at === steps.length - 1;
     next.hidden = last;
     if (isQuiz(s)) {
-      next.textContent = 'Get my certificate';
+      next.classList.remove('is-waiting');
+      next.textContent = 'Finish the module';
       next.disabled = !passed;
+      next.title = passed ? '' : 'Pass the quick check to finish the module';
     } else {
+      if (!readyAt.has(at) && s.querySelector('[data-lab]')) readyAt.set(at, 0);
       if (!readyAt.has(at)) {
         const secs = waitFor(s);
         readyAt.set(at, secs >= 3 ? Date.now() + secs * 1000 : 0);
@@ -56,9 +130,19 @@
       updateNext();
     }
     root.classList.toggle('on-cert', isCert(s));
+    if (isCert(s) && passed) {
+      try { const d = lnDone(); if (!d.includes(root.dataset.module)) { d.push(root.dataset.module); localStorage.setItem(LN_KEY, JSON.stringify(d)); } } catch (e) { /* storage blocked: nothing to remember */ }
+      markTrack();
+      const n = lnDone().length;
+      const big = s.querySelector('[data-win-score]');
+      if (big) big.innerHTML = stopped ? `<b>${stopped}</b> scams stopped in this module` : '';
+      const prog = s.querySelector('[data-win-progress]');
+      if (prog) prog.textContent = n >= 6 ? 'All six modules done. One step left: the final check and your certificate.' : `${n} of 6 modules done. Keep going: the final check and your certificate come after Module 06.`;
+    }
+    s.scrollTop = 0;
     if (focus) {
-      s.querySelector('h2')?.focus();
-      root.scrollIntoView({ block: 'start', behavior: 'smooth' });
+      s.querySelector('h2')?.focus({ preventScroll: true });
+      (document.getElementById('training') || root).scrollIntoView({ block: 'start', behavior: 'smooth' });
     }
   }
 
@@ -89,13 +173,14 @@
       const pick = btn.dataset.opt;
       const right = pick === box.dataset.correct;
       box.classList.add('answered');
+      if (right) addScore();
       box.querySelectorAll('[data-opt]').forEach((b) => {
         b.disabled = true;
         b.classList.toggle('is-right', b.dataset.opt === box.dataset.correct);
         b.classList.toggle('is-wrong', b === btn && !right);
       });
       const fb = box.parentElement.querySelector('.ln-fb');
-      fb.querySelector('.ln-verdict').textContent = right ? 'Good call.' : 'Not quite. The best answer is highlighted. Easy to do, and exactly what criminals count on.';
+      fb.querySelector('.ln-verdict').textContent = pickLine(right ? RIGHT_LINES : WRONG_LINES);
       fb.classList.toggle('good', right);
       fb.classList.add('show');
       fb.focus();
@@ -115,35 +200,86 @@
   // Knowledge check
   const quiz = root.querySelector('.ln-quiz');
   if (quiz) {
+    // One question at a time, like a real online test. Results only at the end; a fail restarts from question 1.
     const qs = [...quiz.querySelectorAll('.ln-q')];
+    const passMark = Number(root.dataset.pass || 4);
     const result = quiz.querySelector('.ln-result');
+    const count = quiz.querySelector('.qz-count');
+    const dots = [...quiz.querySelectorAll('.qz-dots li')];
+    const qPrev = quiz.querySelector('[data-qz-prev]');
+    const qNext = quiz.querySelector('[data-qz-next]');
+    const qSubmit = quiz.querySelector('[data-qz-submit]');
+    const nav = quiz.querySelector('.qz-nav');
+    const bar = quiz.querySelector('.qz-bar');
+    let qi = 0;
+    const shuffle = (q) => {
+      const labels = [...q.querySelectorAll('label')];
+      for (let i = labels.length - 1; i > 0; i -= 1) { const j = Math.floor(Math.random() * (i + 1)); [labels[i], labels[j]] = [labels[j], labels[i]]; }
+      const why = q.querySelector('.ln-why');
+      labels.forEach((l) => q.insertBefore(l, why));
+    };
+    const answered = (q) => Boolean(q.querySelector('input:checked'));
+    const showQ = (i, focus) => {
+      qi = i;
+      qs.forEach((q, k) => { q.hidden = k !== i; });
+      count.textContent = `Question ${i + 1} of ${qs.length}`;
+      dots.forEach((d, k) => { d.className = k === i ? 'now' : (answered(qs[k]) ? 'done' : ''); });
+      qPrev.disabled = i === 0;
+      const last = i === qs.length - 1;
+      qNext.hidden = last;
+      qSubmit.hidden = !last;
+      qNext.disabled = !answered(qs[i]);
+      qSubmit.disabled = !qs.every(answered);
+      if (focus) qs[i].querySelector('input')?.focus();
+    };
+    const start = () => {
+      passed = false;
+      qs.forEach((q) => {
+        q.classList.remove('q-right', 'q-wrong', 'q-review');
+        q.querySelectorAll('input').forEach((x) => { x.checked = false; x.disabled = false; });
+        q.querySelector('.ln-why').classList.remove('show');
+        shuffle(q);
+      });
+      result.innerHTML = '';
+      result.className = 'ln-result';
+      nav.hidden = false;
+      bar.hidden = false;
+      quiz.classList.remove('is-done');
+      showQ(0, false);
+      show(at, false);
+    };
+    quiz.addEventListener('change', () => { showQ(qi, false); });
+    qPrev.addEventListener('click', () => showQ(qi - 1, true));
+    qNext.addEventListener('click', () => showQ(qi + 1, true));
     quiz.addEventListener('submit', (e) => {
       e.preventDefault();
+      if (!qs.every(answered)) return;
       let score = 0;
-      let missing = 0;
       qs.forEach((q) => {
-        const sel = q.querySelector('input:checked');
-        q.classList.remove('q-right', 'q-wrong');
-        q.querySelector('.ln-why').classList.remove('show');
-        if (!sel) { missing += 1; return; }
-        const ok = sel.value === q.dataset.answer;
+        const ok = q.querySelector('input:checked').value === q.dataset.answer;
         if (ok) score += 1;
         q.classList.add(ok ? 'q-right' : 'q-wrong');
-        q.querySelector('.ln-why').classList.add('show');
+        q.querySelectorAll('input').forEach((x) => { x.disabled = true; });
       });
-      if (missing) {
-        result.textContent = `Answer all ${qs.length} questions first (${missing} left).`;
-        result.className = 'ln-result';
-        return;
-      }
       passed = score >= passMark;
-      result.textContent = passed
-        ? `${score} of ${qs.length}. Well done: your certificate is ready.`
-        : `${score} of ${qs.length}. You need ${passMark} to pass. Read the explanations, change your answers and check again.`;
+      nav.hidden = true;
+      bar.hidden = true;
+      quiz.classList.add('is-done');
+      if (passed) {
+        qs.forEach((q) => { q.hidden = false; q.classList.add('q-review'); q.querySelector('.ln-why').classList.add('show'); });
+        result.innerHTML = `<p class="qz-score"><b>${score} of ${qs.length}</b> Passed. Well done: module complete.</p><p>Your answers are below with a short explanation. Press <b>Finish the module</b> when you're ready.</p>`;
+      } else {
+        qs.forEach((q) => { q.hidden = true; });
+        const missed = qs.filter((q) => q.classList.contains('q-wrong'))
+          .map((q) => `<li>${q.querySelector('.q-t').textContent}</li>`).join('');
+        result.innerHTML = `<p class="qz-score"><b>${score} of ${qs.length}</b> Not this time. You need ${passMark} to pass.</p><p>Have another look at these before you try again:</p><ul class="qz-missed">${missed}</ul><button class="btn" type="button" data-qz-again>Start the check again</button>`;
+        result.querySelector('[data-qz-again]').addEventListener('click', () => { start(); qs[0].querySelector('input')?.focus(); });
+      }
       result.className = `ln-result ${passed ? 'good' : 'retry'}`;
       result.focus();
       show(at, false);
     });
+    start();
   }
 
   // Certificate

@@ -30,7 +30,7 @@
         '<b>"Avoid a fine" plus "faster".</b> Pressure to skip your normal way of paying.',
         '<b>A QR code hides the web address.</b> You cannot see where it leads before you scan.',
       ],
-      move: '<b>Stop</b> before scanning. <b>Find out</b> by paying at the machine or in the app you already trust. <b>Expose it</b>: tell the car park operator or the council so they can remove it.',
+      move: '<b>Stop</b> before scanning. <b>Ask</b>: is this sticker part of the original sign, or stuck on top? <b>Find out</b> by paying at the machine or in the app you already trust. <b>Expose it</b>: tell the car park operator or the council so they can remove it.',
       real: 'UK councils from Walsall to Carlisle have found fake QR stickers on pay-and-display machines, leading to cloned payment sites. Action Fraud data shows £3.5m was lost to reported QR code scams in 2024.',
       sources: [
         ['Which?: Quishing scams warning', 'https://www.which.co.uk/news/article/quishing-scams-warning-how-to-spot-and-avoid-dodgy-qr-codes-asYsH0h6jjP1'],
@@ -136,11 +136,11 @@
         { text: 'Tap Deny and tell my manager or IT, using a number I already know', correct: true },
       ],
       clues: [
-        '<b>Requests you did not start.</b> Someone else has your password and is trying to get in.',
+        '<b>Requests you did not start.</b> Someone else probably has your password and is trying to get in.',
         '<b>So many prompts, so late.</b> Tiring you out is the whole trick.',
         '<b>"IT" on WhatsApp.</b> Real IT will never ask you to approve a sign-in you did not start.',
       ],
-      move: '<b>Stop</b>: never approve a prompt you did not trigger. <b>Find out</b> by calling IT or your manager on a known number. <b>Expose it</b>: change that password straight away, because someone already has it.',
+      move: '<b>Stop</b>: never approve a prompt you did not trigger. <b>Ask</b>: am I signing in right now? If not, it is not you. <b>Find out</b> by calling IT or your manager on a known number. <b>Expose it</b>: change that password straight away, because someone may already have it.',
       real: 'In 2022, an attacker with a contractor\'s stolen Uber password sent repeated sign-in prompts, then messaged him on WhatsApp pretending to be Uber IT. He accepted one and the attacker got into Uber\'s network.',
       sources: [['Dark Reading: Uber breach and MFA bombing', 'https://www.darkreading.com/cyberattacks-data-breaches/uber-breach-external-contractor-mfa-bombing-attack']],
       ai: 'Today the "IT" message could be a phone call in a calm, cloned voice. However convincing it sounds, the rule stays the same: you only approve what you started.',
@@ -288,8 +288,25 @@
   const scoreEl = dialog.querySelector('.g-score');
   let index = 0;
   const answers = {};
+  const picked = {};
+  const verdicts = {};
+  const GOOD_LINES = [
+    "Good catch. You're unhookable on this one.",
+    'Caught it! The scammer goes home empty-handed.',
+    'Spot on. You checked twice, and it shows.',
+    "Nice. That one didn't stand a chance.",
+  ];
+  const BAD_LINES = [
+    'Hooked! Easy to fall for, and exactly what scammers count on.',
+    'Alarm bells! This is the click criminals were hoping for.',
+    'Ouch. Better to learn it here than with real money.',
+    'The scammer wins this round. Here is how to win the next one.',
+  ];
+  const pickLine = (list) => list[Math.floor(Math.random() * list.length)];
 
-  const esc = (s) => s; // content above is authored here, not user input
+  const BASE = (dialog && dialog.dataset.base) || '';
+  const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const attr = esc; // titles contain quotes, so attributes must be escaped
 
   function render() {
     const g = GAMES[index];
@@ -302,19 +319,19 @@
         ${g.scene}
         <p class="g-q">${g.question}</p>
         <div class="g-options" role="group" aria-label="Your answer">
-          ${g.options.map((o, i) => `<button type="button" class="btn ${answered ? (o.correct ? '' : 'ghost') : 'ghost'}" data-opt="${i}" ${answered ? 'disabled' : ''}>${esc(o.text)}</button>`).join('')}
+          ${g.options.map((o, i) => `<button type="button" class="btn ${answered ? (o.correct ? 'is-right' : (picked[g.id] === i ? 'ghost is-wrong' : 'ghost')) : 'ghost'}" data-opt="${i}" ${answered ? 'disabled' : ''}>${esc(o.text)}</button>`).join('')}
         </div>
         <div class="g-reveal" ${answered ? '' : 'hidden'} tabindex="-1">
-          <p class="verdict ${answered === 'right' ? 'good' : ''}">${answered === 'right' ? 'Good catch. You\'re unhookable on this one.' : (g.wrong || 'Easy to fall for, and that is exactly what scammers count on.')}</p>
+          <p class="verdict g-verdict ${answered === 'right' ? 'good' : ''}">${answered === 'right' ? (verdicts[g.id] ||= pickLine(GOOD_LINES)) : (g.wrong || (verdicts[g.id] ||= pickLine(BAD_LINES)))}</p>
           <ol class="clues">${g.clues.map((c) => `<li>${c}</li>`).join('')}</ol>
           <p class="g-move"><b>The S.A.F.E. move:</b> ${g.move}</p>
-          <div class="g-real"><p class="g-h">${g.realTitle || 'What really happened'}</p><p>${g.real}</p><p class="g-src">${g.sources.map(([t, u]) => `<a href="${u}" target="_blank" rel="noopener noreferrer">${t}</a>`).join(' · ')}</p></div>
-          <div class="g-ai"><p class="g-h">The AI twist <span class="g-tag">${g.aiStatus === 'Documented' ? 'AI used in the real case' : 'Simulated: how AI could change it'}</span></p><p>${g.ai}</p></div>
+          <details class="g-more g-real"><summary class="g-h">${g.realTitle || 'What really happened'}</summary><p>${g.real}</p><p class="g-src">${g.sources.map(([t, u]) => `<a href="${u}" target="_blank" rel="noopener noreferrer">${t}</a>`).join(' · ')}</p></details>
+          <details class="g-more g-ai"><summary class="g-h">The AI twist <span class="g-tag">${g.aiStatus === 'Documented' ? 'AI used in the real case' : 'Simulated: how AI could change it'}</span></summary><p>${g.ai}</p></details>
           <p class="g-owasp">${g.owasp}</p>
-          <p class="g-guide"><a href="${g.guide}">Read the full guide in the Scam Library</a></p>
+          <p class="g-guide"><a href="${BASE}${g.guide}">Read the full guide in Common scams</a></p>
         </div>
       </article>`;
-    dots.innerHTML = GAMES.map((x, i) => `<button type="button" class="g-dot${i === index ? ' on' : ''}${answers[x.id] ? ' done' : ''}" data-go="${i}" aria-label="Challenge ${i + 1}: ${x.title}${answers[x.id] ? ', answered' : ''}"${i === index ? ' aria-current="step"' : ''}></button>`).join('') + `<button type="button" class="g-dot end${index === GAMES.length ? ' on' : ''}" data-go="${GAMES.length}" aria-label="Your score"></button>`;
+    dots.innerHTML = GAMES.map((x, i) => `<button type="button" class="g-dot${i === index ? ' on' : ''}${answers[x.id] ? ' done' : ''}" data-go="${i}" aria-label="Challenge ${i + 1}: ${attr(x.title)}${answers[x.id] ? ', answered' : ''}"${i === index ? ' aria-current="step"' : ''}></button>`).join('') + `<button type="button" class="g-dot end${index === GAMES.length ? ' on' : ''}" data-go="${GAMES.length}" aria-label="Your score"></button>`;
     prev.disabled = index === 0;
     next.textContent = index === GAMES.length - 1 ? 'See my score' : 'Next';
     updateScore();
@@ -327,15 +344,15 @@
     stage.innerHTML = `
       <article class="g-card g-end" aria-labelledby="g-title">
         <p class="g-meta"><span class="g-level">Your result</span></p>
-        <h3 id="g-title">${right} of ${GAMES.length} spotted</h3>
-        <p class="verdict good">${line}</p>
-        ${done < GAMES.length ? `<p>You answered ${done} of ${GAMES.length}. Go back any time to try the rest.</p>` : ''}
+        <h3 id="g-title">${done === 0 ? 'No answers yet' : `${right} of ${GAMES.length} correct`}</h3>
+        ${done === 0 ? `<p>You haven't tried any challenges yet. Each one takes under a minute.</p><div class="actions"><button class="btn" type="button" data-go="0">Start with challenge 1</button></div>` : `<p class="verdict g-verdict ${right === GAMES.length ? 'good' : ''}">${done < GAMES.length ? `You answered ${done} of ${GAMES.length}.` : line}</p>`}
+        ${done > 0 && done < GAMES.length ? `<p>Go back any time to try the rest.</p>` : ''}
         <p>The one habit behind every answer: <b>check twice, through a channel you already trust</b>.</p>
         <div class="method mini-method">
           <div><strong><b>S</b>top</strong></div><div><strong><b>A</b>sk</strong></div><div><strong><b>F</b>ind out</strong></div><div><strong><b>E</b>xpose it</strong></div>
         </div>
         <div class="actions">
-          <button class="btn" type="button" data-share data-share-url="./" data-share-title="Are you unhookable?" data-share-text="${GAMES.length} quick challenges based on real scams. Can your team spot them?">Challenge my team</button>
+          <button class="btn" type="button" data-share data-share-url="https://checktwice.co.uk/game/" data-share-title="Are you unhookable?" data-share-text="${GAMES.length} quick challenges based on real scams. Can your team spot them?">Challenge my team</button>
           <button class="btn ghost" type="button" data-restart>Play again</button>
         </div>
         <p class="g-owasp">Nothing you chose here was saved or sent.</p>
@@ -348,7 +365,7 @@
 
   function updateScore() {
     const right = Object.values(answers).filter((a) => a === 'right').length;
-    scoreEl.textContent = `${right} spotted`;
+    scoreEl.textContent = `${right} of ${GAMES.length} correct`;
   }
 
   function go(i) {
@@ -363,14 +380,19 @@
       const g = GAMES[index];
       const correct = g.options[Number(opt.dataset.opt)].correct;
       answers[g.id] = correct ? 'right' : 'wrong';
+      picked[g.id] = Number(opt.dataset.opt);
       render();
       const r = stage.querySelector('.g-reveal');
       r.classList.add('show');
       r.focus();
       return;
     }
+    const start = e.target.closest('[data-go]');
+    if (start) { go(Number(start.dataset.go)); return; }
     if (e.target.closest('[data-restart]')) {
       Object.keys(answers).forEach((k) => delete answers[k]);
+      Object.keys(picked).forEach((k) => delete picked[k]);
+      Object.keys(verdicts).forEach((k) => delete verdicts[k]);
       go(0);
     }
   });

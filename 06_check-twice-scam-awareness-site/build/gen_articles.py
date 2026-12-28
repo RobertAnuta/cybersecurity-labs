@@ -96,7 +96,7 @@ def sync_nav(live):
     for f, up in HAND:
         fp = ROOT / f; t = fp.read_text()
         link = f'    <a href="{up}articles/">Articles</a>\n'
-        anchor = f'    <a href="{up}library/">Library</a>\n'
+        anchor = f'    <a href="{up}library/">Common scams</a>\n'
         if live and link not in t:
             t = t.replace(anchor, anchor + link, 1)
         if not live:
