@@ -18,7 +18,7 @@ def flat(url_path):
     return 'index.html' if not p else p.replace('/', '-') + '.html'
 
 js = {}
-for n in ['common.js', 'report.js', 'contact.js', 'games.js', 'toolkit.js', 'learn.js', 'video.js', 'check.js', 'verify.js']:
+for n in ['common.js', 'report.js', 'contact.js', 'games.js', 'toolkit.js', 'learn.js', 'video.js', 'check.js', 'verify.js', 'lab.js']:
     code = (root / 'assets' / n).read_text()
     code = re.sub(r"'(library/[a-z-]+/)'", lambda m: "'" + flat('/' + m.group(1)) + "'", code)
     code = code.replace("'../report/'", "'report.html'")

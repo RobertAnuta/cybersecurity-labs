@@ -7,6 +7,7 @@ python3 gen_library.py
 python3 gen_toolkit.py
 python3 gen_learn.py
 python3 gen_check.py
+python3 gen_lab.py
 python3 gen_articles.py $DRAFTS
 python3 nav.py
 python3 seo.py

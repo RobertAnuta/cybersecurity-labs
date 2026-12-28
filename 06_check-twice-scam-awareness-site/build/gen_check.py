@@ -17,7 +17,7 @@ DIALOG = INDEX[INDEX.index('<dialog id="unhookable"'):INDEX.index('</dialog>') +
 
 
 def page(rel, title, desc, main, scripts):
-    depth = rel.count('/')
+    depth = rel.count('/') + 1
     up = '../' * depth
     head = HEAD
     head = re.sub(r'<title>.*?</title>', f'<title>{title} | Check Twice</title>', head)
