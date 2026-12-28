@@ -756,3 +756,15 @@ button.term:focus-visible{outline:3px solid var(--focus);outline-offset:2px;bord
 .ln-win{text-align:center;padding:8px 0 4px}.ln-win-big{margin:0;font:400 26px/1.2 "Gloock",Georgia,serif}.ln-win-big b{display:block;font-size:72px;color:var(--ok)}.ln-win p{margin:8px auto;max-width:50ch}
 .cert-step .actions{justify-content:center;margin:8px 0}.cert-step .fine{text-align:center}
 @media (max-width:640px){.tr-l{display:block;position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.tr-track a[aria-current] .tr-l{width:auto;height:auto;overflow:visible;clip:auto;top:40px;left:50%;transform:translateX(-50%);font-size:12px}}
+/* S.A.F.E. reads in order: numbered steps joined by arrows. One column on small screens, a row on wide ones. */
+.method{counter-reset:safe}
+.method>div{position:relative;counter-increment:safe}
+.method>div::before{content:"Step " counter(safe) " of 4";position:absolute;top:14px;right:16px;font:700 12px/1 "Barlow Condensed","Arial Narrow",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#7DD3FC}
+.method>div:not(:last-child)::after{content:"";position:absolute;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 12h14M13 6l6 6-6 6' fill='none' stroke='%2338BDF8' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}
+@media (min-width:861px){.method:not(.method-2){gap:30px}.method:not(.method-2)>div:not(:last-child)::after{top:50%;right:-27px;width:24px;height:24px;transform:translateY(-50%)}}
+@media (max-width:860px){.method:not(.method-2){grid-template-columns:minmax(0,1fr);gap:34px}}
+.method.method-2{grid-template-columns:minmax(0,1fr);gap:34px}
+@media (max-width:860px){.method>div:not(:last-child)::after{left:34px;bottom:-32px;width:28px;height:30px;transform:rotate(90deg)}.method:not(.method-2)>div:not(:last-child)::after,.method.method-2>div:not(:last-child)::after{left:30px}}
+.method.method-2>div:not(:last-child)::after{left:30px;bottom:-32px;width:28px;height:30px;transform:rotate(90deg)}
+.method>div{padding-top:30px}
+@media (max-width:860px){.method>div{display:grid;grid-template-columns:auto 1fr;column-gap:16px;align-items:center;padding:28px 16px 16px}.method strong{margin:0}.method p{grid-column:1/-1;margin-top:6px}}
