@@ -330,3 +330,43 @@ document.documentElement.classList.add('js');
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') hide(); });
   window.addEventListener('scroll', hide, { passive: true });
 })();
+
+// Leaving the site: a link to another website first says where it goes, then opens it in a new tab.
+(() => {
+  const OURS = ['checktwice.co.uk', 'www.checktwice.co.uk'];
+  let dlg = null;
+  let target = null;
+  const build = () => {
+    dlg = document.createElement('dialog');
+    dlg.className = 'leave';
+    dlg.setAttribute('aria-labelledby', 'leave-h');
+    dlg.innerHTML = '<p class="leave-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></p>'
+      + '<h2 id="leave-h">You are leaving Check Twice</h2>'
+      + '<p>This link opens another website in a new tab:</p>'
+      + '<p class="leave-host" data-leave-host></p><p class="leave-url" data-leave-url></p>'
+      + '<p class="leave-fine">We only link to sites we trust, but we are not responsible for them. Check the address before you type anything there.</p>'
+      + '<div class="leave-btns"><button class="btn" type="button" data-leave-go>Open in a new tab</button><button class="btn ghost" type="button" data-leave-stay>Stay on Check Twice</button></div>';
+    document.body.append(dlg);
+    dlg.querySelector('[data-leave-go]').addEventListener('click', () => {
+      if (target) window.open(target.href, '_blank', 'noopener,noreferrer');
+      dlg.close();
+    });
+    dlg.querySelector('[data-leave-stay]').addEventListener('click', () => dlg.close());
+    dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+  };
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest && e.target.closest('a[href]');
+    if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    if (a.hasAttribute('download') || a.hasAttribute('data-no-leave')) return;
+    let u;
+    try { u = new URL(a.getAttribute('href'), location.href); } catch (err) { return; }
+    if (!/^https?:$/.test(u.protocol) || u.host === location.host || OURS.includes(u.hostname)) return;
+    e.preventDefault();
+    if (!dlg) build();
+    target = u;
+    dlg.querySelector('[data-leave-host]').textContent = u.hostname.replace(/^www\./, '');
+    dlg.querySelector('[data-leave-url]').textContent = u.href.length > 90 ? u.href.slice(0, 87) + '...' : u.href;
+    if (typeof dlg.showModal === 'function') dlg.showModal(); else window.open(u.href, '_blank', 'noopener,noreferrer');
+    dlg.querySelector('[data-leave-go]').focus();
+  });
+})();

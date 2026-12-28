@@ -53,6 +53,13 @@ def index_body():
         <a class="card tile" href="permission-to-pause/">{icon('pause')}<span class="tk-fmt">Printable · to sign</span><b>Permission to pause</b><span>A card the owner signs: staff may pause any unusual payment, even one that seems to come from the owner.</span><span class="go">Open and sign</span></a>
         <a class="card tile" href="trusted-contact-test/">{icon('personal')}<span class="tk-fmt">Printable · team activity</span><b>Trusted-contact test</b><span>Could your deputy check a supplier's new bank details while you are away? Find out before a scammer does.</span><span class="go">Run the test</span></a>
       </div>
+      <div class="tk-ext">
+        <p class="tk-fmt">Free outside service</p>
+        <h3>Find out if work email addresses have leaked</h3>
+        <p>Have I Been Pwned is a well-known free service that tracks data breaches. Its domain search lets the owner check which email addresses at the business's own web address (for example @yourbusiness.co.uk) have appeared in a known breach, and get an email when a new one appears. It is free for small businesses with up to 10 affected addresses. You prove you own the web address first.</p>
+        <p><b>If an address shows up:</b> that person changes the password for that account and anywhere else they used it, and turns on 2-step verification. A clean result is good news, but it doesn't mean an account is safe.</p>
+        <a class="btn ghost" href="https://haveibeenpwned.com/DomainSearch">Open Have I Been Pwned domain search</a>
+      </div>
     </div>
   </section>
   <section class="band calm" aria-labelledby="h-use">
