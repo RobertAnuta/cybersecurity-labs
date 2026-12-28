@@ -207,7 +207,7 @@ def index_page():
     </div>
   </section>
 </main>'''
-    return page(1, 'Free scam awareness training for UK small businesses', 'Free scam awareness training for UK small businesses: six short modules with real scenarios and simulations, then a final check and a certificate your employer can verify.', body, current='learn',
+    return page(1, 'Free scam awareness training for UK small businesses', 'Free scam awareness training for UK small businesses: six short modules with real scenarios, then a final check and a certificate your employer can verify.', body, current='learn',
                 extra_sources=[('NCSC: Small organisations guide to cyber security', 'https://www.ncsc.gov.uk/collection/small-organisations-guide-to-cyber-security')], scripts=['learn.js'])
 
 def main():

@@ -946,3 +946,5 @@ mark.lv{animation-delay:.5s}mark.lv-a{animation-delay:1.1s}mark.lv-f{animation-d
 .ln-lede>div>p:last-child{margin-bottom:0}
 @media (max-width:640px){.ln-lede{grid-template-columns:1fr}.ln-illo{max-width:300px;margin:0 auto}}
 .ln.js .ln-step{align-content:start}.ln.js .ln-kind{justify-self:start}
+.ln.js{background-color:#0C1830}.ln.js .ln-step>p.ln-q{background:#0B1526;border-radius:10px;padding:10px 14px}
+.foot h2.foot-h{font-size:16px;color:var(--ink);margin:0 0 8px;font-family:inherit;font-weight:700;letter-spacing:0}

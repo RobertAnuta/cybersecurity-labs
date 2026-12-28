@@ -35,6 +35,10 @@ n = 0
 for p in ROOT.rglob('*.html'):
     s = p.read_text()
     t = FOOT.sub(foot, NAV.sub(build, s))
+    # Footer headings are level 2, so the page never jumps from its h1 straight to an h3.
+    if '<footer' in t:
+        head, _, tail = t.partition('<footer')
+        t = head + '<footer' + tail.replace('<h3>', '<h2 class="foot-h">').replace('</h3>', '</h2>')
     if t != s:
         p.write_text(t); n += 1
 print('nav', n)

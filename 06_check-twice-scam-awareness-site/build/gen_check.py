@@ -42,7 +42,7 @@ CHECK = f'''<main class="band" id="content">
     <section data-view="locked" hidden aria-labelledby="h-locked">
       <div class="fc-locked">
         <span class="fc-lock" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
-        <h2 id="h-locked">The final check opens after the six modules</h2>
+        <h1 id="h-locked">The final check opens after the six modules</h1>
         <p data-locked-text>The questions cover all six training modules, so finish those first. Your progress is kept in this browser.</p>
         <a class="btn" href="../" data-locked-go>Continue your training</a>
         <p class="fine">Using a different device or browser from the one you trained on? Your progress stays in the browser where you did the modules, so finish there.</p>

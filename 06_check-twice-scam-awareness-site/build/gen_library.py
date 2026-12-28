@@ -138,7 +138,7 @@ GUIDES = [
  ),
  dict(slug='bank-details', game='bank', short='Changed bank details',
   card='A real-looking invoice, a "new" bank account. The money goes to criminals and the supplier is never paid.',
-  title='Changed bank details: the payment that goes to the wrong account',
+  title='Changed bank details: payments that go astray',
   lead='Criminals pretend to be a supplier, a customer or someone senior and ask you to pay into a new account. It is called payment diversion or invoice fraud, and once the money moves it is hard to get back.',
   seen=['Email', 'Invoices', 'Letters'],
   how=['They take over or copy a supplier\'s email, sometimes reading real conversations for weeks.',

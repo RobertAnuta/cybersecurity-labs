@@ -246,7 +246,7 @@ def sheet(title, lead, inner, back=''):
 </main>'''
 
 def pause_body():
-    inner = f'''<div class="cert-brand">{LOGO}<span>CHECK <span class="twice">TWICE</span></span></div>
+    inner = f'''<div class="cert-brand">{LOGO.replace('ct-cut', 'ct-cut-sheet')}<span>CHECK <span class="twice">TWICE</span></span></div>
       <h2 class="pp-title">You have my permission to pause</h2>
       <p class="pp-big">If a payment, a change of bank details or a request for information feels unusual, you may stop and check it first. <b>Even if it seems to come from me.</b> You will never be in trouble for checking.</p>
       <h3>Say this on the phone</h3>
@@ -288,14 +288,14 @@ def main():
         (tk / d).mkdir(parents=True, exist_ok=True)
     src_ncsc = [('NCSC: Small organisations guide to cyber security', 'https://www.ncsc.gov.uk/collection/small-organisations-guide-to-cyber-security')]
     (tk / 'index.html').write_text(page(1, 'Toolkit: free printable cyber security materials', 'Free printable materials for UK small businesses: the S.A.F.E. card, an employer checklist and a training tracker.', index_body(), current='toolkit', extra_sources=src_ncsc))
-    (tk / 'safe-card/index.html').write_text(page(2, 'The S.A.F.E. card: printable scam checklist for your office', 'A free one-page card for the office wall: Stop, Ask, Find out, Expose it, plus the UK numbers to report scams.', card_body(), current='toolkit'))
+    (tk / 'safe-card/index.html').write_text(page(2, 'The S.A.F.E. card: a printable scam checklist', 'A free one-page card for the office wall: Stop, Ask, Find out, Expose it, plus the UK numbers to report scams.', card_body(), current='toolkit'))
     (tk / 'checklist/index.html').write_text(page(2, 'Employer checklist: cyber security for small businesses', 'A free checklist for UK small business owners: payment rules, email, accounts, devices, backups and what to do if something goes wrong.', checklist_body(), current='toolkit',
         extra_sources=src_ncsc + [('Stop! Think Fraud: Protecting your business', 'https://stopthinkfraud.campaign.gov.uk/protecting-your-business'), ('ICO: Personal data breaches, a guide', 'https://ico.org.uk/for-organisations/guide-to-dp/guide-to-the-uk-gdpr/personal-data-breaches')], scripts=['toolkit.js']))
     (tk / 'tracker/index.html').write_text(page(2, 'Training tracker: record staff security awareness', 'A free training tracker for small businesses. Download as a spreadsheet or print it. You keep it; Check Twice never sees it.', tracker_body(), current='toolkit'))
     (tk / 'tracker/check-twice-training-tracker.csv').write_text(CSV)
     (tk / 'permission-to-pause/index.html').write_text(page(2, 'Permission to pause: a card your staff can rely on', 'A free printable card the owner signs, giving staff permission to pause any unusual payment or request, even one that seems to come from the owner.', pause_body(), current='toolkit'))
     (tk / 'friday-drill/index.html').write_text(page(2, 'Friday five-minute drill: scam practice for your team', 'A free five-minute scam drill for UK small businesses: one scenario read aloud, with the answer on the back.', drill_body(), current='toolkit'))
-    (tk / 'trusted-contact-test/index.html').write_text(page(2, 'Trusted-contact test: can your deputy verify a bank change?', 'A free ten-minute test for small business owners: could someone check a supplier\'s new bank details while you are away?', contact_body(), current='toolkit'))
+    (tk / 'trusted-contact-test/index.html').write_text(page(2, 'Trusted-contact test: verify a bank change', 'A free ten-minute test for small business owners: could someone check a supplier\'s new bank details while you are away?', contact_body(), current='toolkit'))
     print('toolkit pages: 4 + csv')
 
 if __name__ == '__main__':
