@@ -60,8 +60,9 @@ INDEX = '''<main class="band" id="content">
 
 PASSWORD = shell('Strong password', 'Build a strong password',
   'Criminals don\'t guess passwords one by one. Their software tries millions of common ones and familiar patterns in seconds. See how yours would do.',
-  '''<section class="card lab-card" aria-labelledby="h-pw1" data-lab="password">
-      <h2 id="h-pw1">Type a password to test</h2>
+  '''<section class="lab-stage" aria-labelledby="h-pw1" data-lab="password">
+      <div class="st-bar"><span class="st-tag">Simulation</span><h2 id="h-pw1" class="st-title">Password tester</h2></div>
+      <div class="st-body">
       <p class="hint" id="pw-hint">Please don't use a real password. Make one up, it stays on this page.</p>
       <div class="pw-row">
         <input id="pw" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="pw-hint pw-level" maxlength="80" placeholder="Try Summer2026! first">
@@ -76,14 +77,10 @@ PASSWORD = shell('Strong password', 'Build a strong password',
         <li data-check="words">Three or more random words</li>
       </ul>
       <p class="lab-tip" data-pw-tip></p>
+      </div>
     </section>
 
-    <section class="card lab-card" aria-labelledby="h-pw2" data-lab="pw-quiz">
-      <h2 id="h-pw2">Which one is stronger?</h2>
-      <p>Pick the password that would take a criminal longer to crack.</p>
-      <div data-pwq></div>
-      <p class="pw-q-score" aria-live="polite" data-pwq-score></p>
-    </section>
+    <div data-lab="pw-quiz"></div>
 
     <section class="calm-note lab-safe">
       <p><b>The S.A.F.E. move:</b> <b>Stop</b> reusing passwords. <b>Ask</b> yourself: would someone who knows me, or a list of common passwords, guess this? <b>Find out</b> if your business has a password manager, and use it. <b>Expose it:</b> if you think a password has leaked, change it straight away and tell IT.</p>

@@ -33,6 +33,47 @@
     box.appendChild(wrap);
   }
 
+  /* A focused stage: one step at a time, with a progress bar and a result screen */
+  function stage(host, opts) {
+    var el = document.createElement('section');
+    el.className = 'lab-stage';
+    var hid = 'st-h-' + Math.random().toString(36).slice(2, 7);
+    el.setAttribute('aria-labelledby', hid);
+    el.innerHTML = '<div class="st-bar"><span class="st-tag">' + (opts.tag || 'Simulation') + '</span><h2 id="' + hid + '" class="st-title">' + esc(opts.title) + '</h2><span class="st-count" aria-live="polite"></span></div>' +
+      '<div class="st-prog" aria-hidden="true"><i></i></div><div class="st-body" tabindex="-1"></div><div class="st-foot"><button type="button" class="btn st-next" hidden>Next</button></div>';
+    host.appendChild(el);
+    var body = el.querySelector('.st-body'), next = el.querySelector('.st-next'), count = el.querySelector('.st-count'), bar = el.querySelector('.st-prog i');
+    var i = 0, score = 0, n = opts.steps.length;
+    function show() {
+      body.innerHTML = '';
+      next.hidden = true;
+      count.textContent = n > 1 ? (i + 1) + ' of ' + n : '';
+      bar.style.width = (i / n * 100) + '%';
+      opts.steps[i](body, function (ok) {
+        if (ok) score++;
+        bar.style.width = ((i + 1) / n * 100) + '%';
+        next.textContent = i === n - 1 ? 'See my result' : 'Next';
+        next.hidden = false;
+      });
+    }
+    function top() { body.focus({ preventScroll: true }); if (el.getBoundingClientRect().top < 0) el.scrollIntoView({ block: 'start' }); }
+    next.addEventListener('click', function () {
+      i++;
+      if (i < n) show();
+      else {
+        next.hidden = true;
+        count.textContent = 'Done';
+        bar.style.width = '100%';
+        var good = score === n;
+        body.innerHTML = '<div class="st-result"><p class="st-big"><b>' + score + '</b> of ' + n + '</p><p class="st-msg">' + esc(opts.result(score, n)) + '</p><button type="button" class="btn ghost" data-again>Try again</button></div>';
+        body.querySelector('.st-result').classList.toggle('all', good);
+        body.querySelector('[data-again]').addEventListener('click', function () { i = 0; score = 0; show(); top(); });
+      }
+      top();
+    });
+    show();
+  }
+
   /* 1. Password strength */
   var COMMON = ['123456', '123456789', 'password', 'password1', 'qwerty', 'qwerty123', '111111', '12345678', 'abc123', 'iloveyou', 'admin', 'welcome', 'welcome1', 'letmein', 'monkey', 'dragon', 'football', 'liverpool', 'arsenal', 'chelsea', 'manutd', 'sunshine', 'princess', 'baseball', 'shadow', 'master', 'superman', 'trustno1', 'starwars', 'passw0rd', 'p@ssw0rd', 'changeme', 'summer', 'winter', 'spring', 'autumn', 'london', 'england'];
   var WORDS = ['kettle', 'orbit', 'marmalade', 'tulip', 'gravel', 'anchor', 'violin', 'pebble', 'lantern', 'walrus', 'copper', 'meadow', 'biscuit', 'canyon', 'saddle', 'puffin', 'oyster', 'thimble', 'glacier', 'parsnip', 'harbour', 'comet', 'velvet', 'tractor'];
@@ -99,18 +140,15 @@
     ['Biscuit2019 (the dog\'s name and the year you got her)', 'walrus copper meadow', 1, 'Pets, children, birthdays and years appear on social media. Criminals use them. Random words are not about you, so they can\'t be looked up.']
   ];
   function initPwQuiz(root) {
-    var box = root.querySelector('[data-pwq]');
-    var score = root.querySelector('[data-pwq-score]');
-    var right = 0, done = 0;
-    PAIRS.forEach(function (p, n) {
-      var item = document.createElement('div');
-      item.className = 'pwq-item';
-      item.innerHTML = '<p class="pwq-n">Pair ' + (n + 1) + ' of ' + PAIRS.length + '</p>';
-      box.appendChild(item);
-      choices(item, [p[0], p[1]], p[2], function () { return '<p>' + esc(p[3]) + '</p>'; }, function (ok) {
-        done++; if (ok) right++;
-        if (done === PAIRS.length) score.textContent = 'You picked the stronger password ' + right + ' of ' + PAIRS.length + ' times.';
-      });
+    stage(root, {
+      title: 'Which one is stronger?',
+      steps: PAIRS.map(function (p) {
+        return function (body, answered) {
+          body.innerHTML = '<p class="st-q">Which password would take a criminal longer to crack?</p>';
+          choices(body, [p[0], p[1]], p[2], function () { return '<p>' + esc(p[3]) + '</p>'; }, answered);
+        };
+      }),
+      result: function (r, n) { return r === n ? 'You know what a strong password looks like. Now make sure your real ones do too.' : 'Remember: length and randomness beat clever symbol swaps.'; }
     });
   }
 
@@ -127,37 +165,26 @@
       signs: ['<b>You expected it.</b> You asked for it this morning.', 'Usual sender, plain <b>.pdf</b>, nothing to enable.', 'It asks for <b>nothing</b>.'] }
   ];
   function initAttachment(root) {
-    var right = 0, done = 0;
-    MAILS.forEach(function (m, n) {
-      var card = document.createElement('section');
-      card.className = 'card lab-card';
-      card.setAttribute('aria-labelledby', 'h-at' + n);
-      var tipId = 'at-full' + n;
-      card.innerHTML = '<h2 id="h-at' + n + '">Email ' + (n + 1) + ' of ' + MAILS.length + '</h2>' +
-        '<div class="sc mailx"><div class="mail-head"><p><span class="k">From</span> ' + esc(m.from) + ' &lt;' + esc(m.addr) + '&gt;</p><p><span class="k">Subject</span> ' + esc(m.subject) + '</p></div>' +
-        '<div class="mail-body">' + m.body + '<p><button type="button" class="att" aria-describedby="' + tipId + '" aria-expanded="false"><span class="att-ic" aria-hidden="true"></span><span class="att-name">' + esc(m.file.length > 18 && m.full !== m.file ? m.file + '…' : m.file) + '</span></button></p>' +
-        '<p class="att-full" id="' + tipId + '" hidden>Full file name: <b>' + esc(m.full) + '</b><br>Type: ' + esc(m.type) + '</p></div>' +
-        '<p class="sc-note">' + esc(m.note) + '</p></div>' +
-        '<p class="lab-q">What do you do?</p>';
-      root.appendChild(card);
-      var att = card.querySelector('.att');
-      var full = card.querySelector('.att-full');
-      var show = function (on) { full.hidden = !on; att.setAttribute('aria-expanded', on ? 'true' : 'false'); };
-      att.addEventListener('mouseenter', function () { show(true); });
-      att.addEventListener('focus', function () { show(true); });
-      att.addEventListener('click', function () { show(full.hidden); });
-      choices(card, ['Open the attachment', 'Contact the sender using details I already have', 'Report it and delete it'], m.right, function (i) {
-        return m.why[i] + '<p><b>What to notice:</b></p><ul>' + m.signs.map(function (s) { return '<li>' + s + '</li>'; }).join('') + '</ul>';
-      }, function (ok) {
-        done++; if (ok) right++;
-        if (done === MAILS.length) {
-          var end = document.createElement('p');
-          end.className = 'lab-score';
-          end.setAttribute('role', 'status');
-          end.textContent = 'You made the best call on ' + right + ' of ' + MAILS.length + ' emails.';
-          root.appendChild(end);
-        }
-      });
+    stage(root, {
+      title: 'Your inbox',
+      steps: MAILS.map(function (m, n) {
+        return function (body, answered) {
+          var tipId = 'at-full' + n;
+          body.innerHTML = '<div class="sc mailx"><div class="mail-head"><p><span class="k">From</span> ' + esc(m.from) + ' &lt;' + esc(m.addr) + '&gt;</p><p><span class="k">Subject</span> ' + esc(m.subject) + '</p></div>' +
+            '<div class="mail-body">' + m.body + '<p><button type="button" class="att" aria-describedby="' + tipId + '" aria-expanded="false"><span class="att-ic" aria-hidden="true"></span><span class="att-name">' + esc(m.full !== m.file ? m.file + '…' : m.file) + '</span></button></p>' +
+            '<p class="att-full" id="' + tipId + '" hidden>Full file name: <b>' + esc(m.full) + '</b><br>Type: ' + esc(m.type) + '</p></div>' +
+            '<p class="sc-note">' + esc(m.note) + '</p></div><p class="st-q">What do you do?</p>';
+          var att = body.querySelector('.att'), full = body.querySelector('.att-full');
+          var show = function (on) { full.hidden = !on; att.setAttribute('aria-expanded', on ? 'true' : 'false'); };
+          att.addEventListener('mouseenter', function () { show(true); });
+          att.addEventListener('focus', function () { show(true); });
+          att.addEventListener('click', function () { show(full.hidden); });
+          choices(body, ['Open the attachment', 'Contact the sender using details I already have', 'Report it and delete it'], m.right, function (i) {
+            return m.why[i] + '<p><b>What to notice:</b></p><ul>' + m.signs.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>';
+          }, answered);
+        };
+      }),
+      result: function (r, n) { return r === n ? 'Three for three. You check the full file name and you know when a file is fine.' : 'The habit: look at the full file name, and never click Enable content on a file you weren\'t expecting.'; }
     });
   }
 
@@ -170,38 +197,34 @@
     { name: 'Meeting Notes AI', by: 'Unverified publisher', used: 'Used yesterday', perms: 'Read all your email and files', keep: false, why: 'You may find it useful, but an unapproved AI tool reading all email and files can leak business data. Remove it and ask IT for an approved option.' }
   ];
   function initApps(root) {
-    var p1 = document.createElement('section');
-    p1.className = 'card lab-card';
-    p1.setAttribute('aria-labelledby', 'h-ap1');
-    p1.innerHTML = '<h2 id="h-ap1">Part 1: the request</h2>' +
-      '<div class="sc mailx"><div class="mail-head"><p><span class="k">From</span> Docs Team &lt;share@quickdocs-share.example&gt;</p><p><span class="k">Subject</span> Jo shared "Q1 budget" with you</p></div><div class="mail-body"><p>Jo shared a document with you. Click below to view it.</p><p><span class="fake-btn" aria-hidden="true">View document</span></p></div><p class="sc-note">You click View document. No password is asked for. Instead, this appears:</p></div>' +
+    stage(root, {
+      title: 'Your work account',
+      steps: [
+        function (body, answered) {
+          body.innerHTML = '<p class="st-q">Part 1: the request</p>' + '<div class="sc mailx"><div class="mail-head"><p><span class="k">From</span> Docs Team &lt;share@quickdocs-share.example&gt;</p><p><span class="k">Subject</span> Jo shared "Q1 budget" with you</p></div><div class="mail-body"><p>Jo shared a document with you. Click below to view it.</p><p><span class="fake-btn" aria-hidden="true">View document</span></p></div><p class="sc-note">You click View document. No password is asked for. Instead, this appears:</p></div>' +
       '<div class="consent" role="group" aria-labelledby="h-consent"><p class="consent-app"><span class="consent-logo" aria-hidden="true">QD</span><span><b id="h-consent">QuickDocs Viewer</b><br><small>Unverified publisher</small></span></p>' +
       '<p>QuickDocs Viewer wants permission to:</p><ul class="consent-list"><li>Read, send and delete all your email</li><li>See and edit all your files</li><li>Keep access even when you\'re not using it</li></ul>' +
       '<div class="consent-btns"><span class="fake-btn ghost" aria-hidden="true">Cancel</span><span class="fake-btn" aria-hidden="true">Allow</span></div></div>' +
       '<p class="lab-q">What do you do?</p>';
-    root.appendChild(p1);
-    choices(p1, ['Click Allow. It\'s only to read one document.', 'Click Cancel, then ask Jo or IT about it', 'Click Allow now and remove it later'], 1, function (i) {
+          choices(body, ['Click Allow. It\'s only to read one document.', 'Click Cancel, then ask Jo or IT about it', 'Click Allow now and remove it later'], 1, function (i) {
       return [
         '<p><b>What just happened:</b> you gave a criminal\'s app access to all your email and files, without ever sharing your password. Changing your password won\'t stop it, and two-step sign-in (MFA, multi-factor authentication) won\'t either. It stays until someone removes it.</p>',
         '<p><b>Right.</b> A document viewer has no reason to send and delete your email. Cancel, then check with Jo using a way you already know, and tell IT.</p>',
         '<p>"Later" is too late. The moment you click Allow, the app can copy your email and files, and send messages as you. It takes seconds.</p>'
       ][i] + '<p><b>What to notice:</b></p><ul><li>An <b>unverified</b> publisher.</li><li>Permissions far bigger than the job: <b>send and delete</b> email to view one file.</li><li><b>Keep access</b> when you\'re not using it.</li></ul>';
-    }, function () { p2.hidden = false; });
-
-    var p2 = document.createElement('section');
-    p2.className = 'card lab-card';
-    p2.hidden = true;
-    p2.setAttribute('aria-labelledby', 'h-ap2');
-    p2.innerHTML = '<h2 id="h-ap2">Part 2: clean up your connected apps</h2><p>Most work accounts have a page listing the apps you\'ve allowed. Here is yours. Decide which to keep and which to remove.</p>' +
+    }, answered);
+        },
+        function (body, answered) {
+          body.innerHTML = '<p class="st-q">Part 2: clean up your connected apps</p><p>Most work accounts have a page listing the apps you\'ve allowed. Here is yours. Decide which to keep and which to remove.</p>' +
       '<ul class="apps no-gloss">' + APPS.map(function (a, i) {
         return '<li class="app" data-i="' + i + '"><div class="app-info"><b>' + esc(a.name) + '</b><small>' + esc(a.by) + ' · ' + esc(a.used) + '</small><span>Can: ' + esc(a.perms) + '</span></div>' +
           '<fieldset class="app-pick"><legend class="vh">' + esc(a.name) + '</legend><label><input type="radio" name="app' + i + '" value="keep"> Keep</label><label><input type="radio" name="app' + i + '" value="remove"> Remove</label></fieldset><p class="app-why" hidden></p></li>';
       }).join('') + '</ul><div class="actions"><button class="btn" type="button" data-apps-check>Check my choices</button></div><p class="lab-score" role="status" data-apps-score></p>';
-    root.appendChild(p2);
-    p2.querySelector('[data-apps-check]').addEventListener('click', function () {
+          var btn = body.querySelector('[data-apps-check]');
+          btn.addEventListener('click', function () {
       var right = 0, missing = 0;
       APPS.forEach(function (a, i) {
-        var li = p2.querySelector('.app[data-i="' + i + '"]');
+        var li = body.querySelector('.app[data-i="' + i + '"]');
         var v = (li.querySelector('input:checked') || {}).value;
         if (!v) { missing++; return; }
         var ok = (v === 'keep') === a.keep;
@@ -211,8 +234,13 @@
         why.hidden = false;
         why.innerHTML = '<b>' + (a.keep ? 'Keep.' : 'Remove.') + '</b> ' + esc(a.why);
       });
-      var out = p2.querySelector('[data-apps-score]');
+      var out = body.querySelector('[data-apps-score]');
+      if (!missing) { btn.disabled = true; body.querySelectorAll('input').forEach(function (x) { x.disabled = true; }); answered(right === APPS.length); }
       out.textContent = missing ? 'Choose Keep or Remove for every app first (' + missing + ' left).' : right + ' of ' + APPS.length + ' right. In real life, check this list every few months: search your account settings for "connected apps" or "app permissions", or ask IT.';
+          });
+        }
+      ],
+      result: function (r, n) { return r === n ? 'You stopped the request and cleaned up every app correctly.' : 'Remember: an app that wants far more than its job needs gets Cancel, and old apps you no longer use get removed.'; }
     });
   }
 
