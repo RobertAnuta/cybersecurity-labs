@@ -41,6 +41,9 @@ def concept_step(i, n, title, paras, points):
       <div class="ln-body">{ps}{pts}</div>
     </section>'''
 
+FOCUS = {'01': 'Spot phishing and scams', '02': 'Prevent payment fraud', '03': 'Protect your accounts', '04': 'Protect devices and data', '05': 'Use AI safely', '06': 'Respond to an incident'}
+REVIEWED = '28 December 2026'
+
 def module_page(m, idx):
     steps = []
     h = m['hook']
@@ -89,7 +92,9 @@ def module_page(m, idx):
       <p class="crumb"><a href="../">Learn</a> <span aria-hidden="true">/</span> Module {m['num']}</p>
       <p class="eyebrow">Module {m['num']} · about {m['mins']} minutes</p>
       <h1>{m['title']}</h1>
+      <p class="ln-focus">{FOCUS[m['num']]}</p>
       <p class="lead">{m['tagline']}</p>
+      <p class="reviewed">Last reviewed: {REVIEWED}</p>
       <details class="ln-goals"><summary>What you will be able to do</summary><ul>{goals}</ul></details>
     </div>
   </section>
@@ -122,6 +127,7 @@ def index_page():
     cards = ''.join(f'''<a class="card ln-card" href="{m['num']}-{m['slug']}/">
         <span class="ln-num">{m['num']}</span>
         <b>{m['title']}</b>
+        <span class="ln-focus">{FOCUS[m['num']]}</span>
         <span>{m['tagline']}</span>
         <span class="ln-mins">About {m['mins']} minutes · certificate</span>
         <span class="go">Start module {m['num']}</span>

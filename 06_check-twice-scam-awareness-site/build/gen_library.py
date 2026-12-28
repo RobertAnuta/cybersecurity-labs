@@ -127,7 +127,7 @@ GUIDES = [
         'Check the address your phone shows before you open it. If in doubt, do not.',
         'Tell the car park operator or council so they can remove it.'],
   now=['Close the page and do not enter anything else.',
-       'Entered card details? Call your bank on the number on your card, or call <b>159</b> to be put through to your bank.',
+       'Entered card details? Call your bank on the number on your card, or call <b>159</b> to be put through to your bank (most UK banks take part).',
        'Entered a password? Change it on the real website, and anywhere you use the same one.',
        'Report it to Report Fraud on <b>0300 123 2040</b>. In Scotland, call Police Scotland on <b>101</b>.'],
   real='Action Fraud received 784 reports of QR code scams between April 2024 and April 2025, with almost £3.5 million lost. Car parks were the most common place, with criminals sticking fake codes on parking machines.',
@@ -164,9 +164,9 @@ GUIDES = [
   tech='Make any change of bank details need a call-back to a number already on file and a second person to approve it. Official guidance also suggests a waiting period before paying a new account for the first time.',
  ),
  dict(slug='sign-in-prompts', game='mfa', short='Sign-in requests you didn\'t start',
-  card='Your phone keeps asking you to approve a sign-in. Someone else already has your password.',
+  card='Your phone keeps asking you to approve a sign-in. Someone else probably has your password.',
   title='Sign-in requests you didn\'t start',
-  lead='If your phone keeps asking you to approve a sign-in you did not start, someone else already has your password. They are hoping you tap Approve just to make it stop.',
+  lead='If your phone keeps asking you to approve a sign-in you did not start, someone else probably has your password. They are hoping you tap Approve just to make it stop.',
   seen=['Phone alerts', 'Authenticator apps', 'WhatsApp and calls'],
   how=['The criminal gets your password, from a fake login page or an old data leak.',
        'They try to sign in again and again, so your phone fills with requests, often late at night.',
@@ -312,8 +312,7 @@ def page(rel, title, desc, body, current='library', extra_sources=(), scripts=()
 
 <div class="band live" role="note">
   <div class="wrap">
-    <strong>Is your business under a cyber attack right now?</strong>
-    <span>Call Report Fraud on <a href="tel:03001232040">0300 123 2040</a>. Organisations can call this line 24 hours a day, 7 days a week.</span>
+    <strong>Cyber attack happening now?</strong> <span>Call Report Fraud 24/7 on <a href="tel:03001232040">0300 123 2040</a>.</span>
   </div>
 </div>
 
@@ -322,7 +321,7 @@ def page(rel, title, desc, body, current='library', extra_sources=(), scripts=()
 <footer class="band">
   <div class="wrap foot">
     <div>
-      <nav class="footnav" aria-label="Footer"><a href="{up}report/">Report</a><a href="{up}learn/">Learn</a><a href="{up}library/">Library</a><a href="{up}toolkit/">Toolkit</a><a href="{up}contact/">Feedback</a><a href="{up}privacy/">Privacy</a></nav>
+      <nav class="footnav" aria-label="Footer"><a href="{up}report/">Report</a><a href="{up}learn/">Learn</a><a href="{up}library/">Library</a><a href="{up}toolkit/">Toolkit</a><a href="{up}contact/">Feedback</a><a href="{up}about/">About</a><a href="{up}privacy/">Privacy</a></nav>
       <h3>About Check Twice</h3>
       <p>Check Twice is a free, independent project that supports UK businesses to spot, stop and report scams. It is not affiliated with the UK Government, the NCSC (National Cyber Security Centre) or the police.</p>
       <p>Spotted something out of date? <a href="{up}contact/">Tell us anonymously.</a></p>
@@ -339,6 +338,43 @@ def page(rel, title, desc, body, current='library', extra_sources=(), scripts=()
 </html>
 '''
 
+REPORT_ROUTE = {'qr-codes': 'p-clicked', 'bank-details': 'p-money', 'sign-in-prompts': 'p-clicked', 'help-desk': 'p-clicked', 'boss-deepfakes': 'p-money', 'ai-tools': 'p-work'}
+
+EXTRA = {
+ 'qr-codes': dict(module=('01-trust-no-shortcut', 'Module 01: Trust No Shortcut'), related=['bank-details', 'sign-in-prompts'],
+  in_short="Don't scan a QR code you weren't expecting, especially a sticker on a pay machine. Pay through the machine, the official app or a web address you type yourself. If you've already entered card details, call your bank now.",
+  faq=[("How can I tell if a QR code is fake?", "Often you can't, just by looking. Check whether it's a sticker on top of printed instructions, and read the web address your phone shows before you open it. If the address doesn't match the organisation, close it."),
+       ("I scanned it but didn't enter anything. Am I at risk?", "The risk is low if you closed the page without typing anything. Close the tab, and if your phone asked you to install anything, tell whoever looks after your IT."),
+       ("Who do I tell about a fake sticker?", "The car park operator or the council, so they can remove it. Report it to Report Fraud as well, or to Police Scotland on 101 if you're in Scotland.")]),
+ 'bank-details': dict(module=('02-follow-the-money', 'Module 02: Follow the Money'), related=['boss-deepfakes', 'help-desk'],
+  in_short="Never change a supplier's bank details because of an email or letter alone. Call the supplier on a number you already had, not one in the message, and confirm the change before any money moves.",
+  faq=[("The email came from the supplier's real address. Is it safe?", "Not on its own. Criminals often get into a real email account and send from it. Always confirm by phone, on a number you already had."),
+       ("Can we get the money back?", "Sometimes, if you act fast. Call your bank straight away so it can try to stop or recover the payment. Some victims, including very small businesses, can be reimbursed under UK rules, but there are limits and it isn't guaranteed."),
+       ("What should our payment process include?", "A rule that any change of bank details is confirmed by a call to a known number and checked by a second person before the first payment. Write it down, so nobody feels awkward following it.")]),
+ 'sign-in-prompts': dict(module=('03-lock-the-front-door', 'Module 03: Lock the Front Door'), related=['help-desk', 'qr-codes'],
+  in_short="If your phone asks you to approve a sign-in you didn't start, tap Deny. Someone probably has your password, so change it straight away and tell your manager or IT.",
+  faq=[("What if I already tapped Approve?", "Tell your manager or IT now, change the password from a device you trust, and sign out of other sessions if you can. The faster you act, the less time they have in the account."),
+       ("Why do I get so many requests in a row?", "It's a trick called push bombing. They send request after request, hoping you'll approve one just to make it stop."),
+       ("Does this mean my account is already hacked?", "Not if you deny it. It does mean your password has probably leaked, so change it, and anywhere else you use the same one.")]),
+ 'help-desk': dict(module=('03-lock-the-front-door', 'Module 03: Lock the Front Door'), related=['sign-in-prompts', 'boss-deepfakes'],
+  in_short="Don't reset a password or the extra sign-in check because of one call or message, however stressed the person sounds. Call them back on the number you already have for them, or check in person.",
+  faq=[("What if it really is a colleague who is locked out?", "Then a quick call back on their known number costs them two minutes. A genuine colleague will understand. A criminal will push back or hang up."),
+       ("They knew lots of details about the person. Doesn't that prove it?", "No. Names, job titles and even staff numbers are often found online or in old data leaks. Knowing details is not proof of who someone is."),
+       ("Who should be allowed to reset sign-ins?", "As few people as possible, following a written check. Whoever does the reset should never accept a new phone number given in the same call.")]),
+ 'boss-deepfakes': dict(module=('02-follow-the-money', 'Module 02: Follow the Money'), related=['bank-details', 'ai-tools'],
+  in_short="If \"the boss\" asks for an urgent or secret payment, follow your normal payment process anyway. Confirm through a channel you already use, such as their usual number or in person. A familiar face or voice is no longer proof.",
+  faq=[("Can a video call really be faked?", "Yes. AI can copy a face and a voice from a few minutes of public video. In one real case, staff at an engineering firm paid out about £20 million after a video call with fake senior colleagues."),
+       ("Won't I look rude checking with my boss?", "A good manager will thank you. Agree the rule in advance: anyone can pause a payment to check, whoever is asking. Our <a href=\"../../toolkit/permission-to-pause/\">Permission to pause</a> card makes that official."),
+       ("What's the quickest way to check?", "Hang up and call them on the number you already have, or message them on your usual work chat. Some teams agree a code word for urgent requests.")]),
+ 'ai-tools': dict(module=('05-ai-at-work', 'Module 05: AI at Work'), related=['boss-deepfakes', 'sign-in-prompts'],
+  in_short="Only use AI tools your business has approved, and never paste in customer details, contracts or passwords. Check anything important an AI tells you against a trusted source before you rely on it.",
+  faq=[("Is it safe to use free AI chatbots for work?", "For general questions, often yes. For anything with names, prices, contracts or internal plans, use only a tool your business has approved, because free accounts may keep what you type."),
+       ("What if I already pasted something sensitive?", "Tell your manager or IT. Delete the conversation if the tool lets you, and note what was shared, so the business can decide whether anyone needs to be told."),
+       ("Can AI answers be wrong?", "Yes, and they often sound confident when they are. Check facts, figures and anything legal against an official source.")]),
+}
+
+REVIEWED = '28 December 2026'
+
 LETTERS = [('S', 'top'), ('A', 'sk'), ('F', 'ind out'), ('E', 'xpose it')]
 
 def guide_body(g, prev, nxt):
@@ -348,6 +384,11 @@ def guide_body(g, prev, nxt):
     now = ''.join(f'<li><span>{t}</span></li>' for t in g['now'])
     src = ' · '.join(f'<a href="{u}" target="_blank" rel="noopener noreferrer">{t}</a>' for t, u in g['real_src'])
     seen = ''.join(f'<span class="chip-seen">{s}</span>' for s in g['seen'])
+    x = EXTRA[g['slug']]
+    by = {gg['slug']: gg for gg in GUIDES}
+    faq = ''.join(f'<details class="faq-item"><summary>{q}</summary><p>{a}</p></details>' for q, a in x['faq'])
+    rel = ''.join(f'<a class="card rel-card" href="../{r}/"><small>Guide</small><b>{by[r]["short"]}</b></a>' for r in x['related'])
+    rel += f'<a class="card rel-card" href="../../learn/{x["module"][0]}/"><small>Learn</small><b>{x["module"][1]}</b></a>'
     return f'''<main id="content">
   <section class="band lib-hero-band">
     <div class="wrap lib-hero">
@@ -355,10 +396,11 @@ def guide_body(g, prev, nxt):
         <p class="crumb"><a href="../">Scam Library</a> <span aria-hidden="true">/</span> {g['short']}</p>
         <h1>{g['title']}</h1>
         <p class="lead">{g['lead']}</p>
+        <div class="in-short"><p class="g-h">In short</p><p>{x['in_short']}</p></div>
         <p class="seen"><span class="seen-k">Where it turns up</span>{seen}</p>
         <div class="actions">
-          <a class="btn" href="../../#unhookable-{g['game']}">Try the challenge</a>
-          <a class="btn ghost" href="#already">It already happened</a>
+          <a class="btn" href="#already">It already happened</a>
+          <a class="btn ghost" href="../../game/#unhookable-{g['game']}">Try the challenge</a>
         </div>
       </div>
       {svg(g['slug'])}
@@ -394,8 +436,22 @@ def guide_body(g, prev, nxt):
       <section class="notice already" id="already" aria-labelledby="h-already">
         <div class="nhead"><small>What to do now</small><h2 id="h-already">It already happened</h2></div>
         <ol class="steps">{now}</ol>
-        <p class="next-link">Need the full steps? <a href="../../report/">Report &amp; Respond in 60 seconds</a></p>
+        <p class="next-link">Need the full steps? <a href="../../report/#{REPORT_ROUTE[g['slug']]}">Report &amp; Respond in 60 seconds</a></p>
       </section>
+    </div>
+  </section>
+
+  <section class="band calm" aria-labelledby="h-faq">
+    <div class="wrap lib-two">
+      <div>
+        <h2 id="h-faq">Common questions</h2>
+        <div class="faq">{faq}</div>
+      </div>
+      <div>
+        <h2 id="h-rel">Related</h2>
+        <div class="rel-grid">{rel}</div>
+        <p class="reviewed">Last reviewed: {REVIEWED}</p>
+      </div>
     </div>
   </section>
 

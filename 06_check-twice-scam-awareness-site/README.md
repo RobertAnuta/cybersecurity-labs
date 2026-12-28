@@ -21,6 +21,7 @@ The [Security Awareness Training](../05_security-awareness-training-platform/) p
 | Verify a certificate | Anyone can enter a code and see whether it is genuine, when it was passed and whether it is still in date |
 | For business owners | How to run the training with a team, record certificate codes and answer the training question on insurance and supplier forms |
 | Spotted a mistake? | An anonymous box: pick a page, say what looks wrong. No name, email or reply |
+| About | Who runs the site, how content is checked and how mistakes are corrected |
 
 The method taught everywhere is S.A.F.E.: Stop, Ask, Find out, Expose it.
 
@@ -69,7 +70,16 @@ Things I found during testing and changed:
 | The axe-core audit flags low contrast on a few elements | Possible WCAG 2.2 AA failure | Checked each one: they are captured mid fade-in, and the settled colours pass. Kept on the list to recheck after launch |
 | The first colour scheme read as generic | Lower trust from small business owners | Compared a second palette in a full simulation before switching |
 | The privacy page still had a draft `noindex` tag a week after launch | The page that explains the data handling could not be found in search | Removed it when I added the final check section, and now check every page for stray robots tags at build time |
+| My build script chained the generators with `&&` under `set -e`, so a syntax error in one generator was skipped silently and old pages were published | A broken build that still reports "built" | Ran each generator on its own line so any error stops the build |
+| The privacy page did not load the site script | On phones the menu never appeared on that page | Added the script and a check across every page |
+| A challenge title with quote marks broke its screen reader label in the game | Screen reader users heard a cut-off name | Escaped every attribute built from content |
+| Cyan labels on the white printable sheets had a contrast ratio of about 2.1:1 | Fails WCAG 2.2 AA for normal text | Switched to a darker blue on white, kept cyan on dark backgrounds |
+| On a 390px phone the red urgent strip (136px) and the cookie notice (200px) covered the main buttons | The two most important actions were hidden on first visit | Cut the strip to one or two lines and moved the "no cookies" note into the footer, since there is nothing to accept |
 | Lesson pages could be clicked through in seconds | "Completed" would not mean read | Added a reading timer: Next unlocks after about 70% of average reading time (238 words a minute), counting only visible text |
+
+## Getting outside reviews
+
+After launch I asked three other AI tools (ChatGPT, Grok and Perplexity) for a blunt UX and accessibility review, then checked each claim myself before acting. About half held up. Several accessibility claims were wrong: the game already used a native `<dialog>` with `showModal()`, focus rings were present, and the feedback form already confirmed success. The mobile first screen, the game's result screen and some overconfident wording were real problems, and I fixed them. Two of the tools could not open the site at all. Cloudflare's AI Crawl Control showed every AI crawler allowed and 261 of 271 requests answered with HTTP 200, so the block was on their side.
 
 ## OWASP Top 10:2025 review
 

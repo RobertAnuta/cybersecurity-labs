@@ -8,7 +8,12 @@ frame = (ROOT / 'privacy/index.html').read_text()
 head_end = frame.index('</head>')
 HEAD = frame[:head_end]
 HEADER = frame[frame.index('<body>'):frame.index('<main')]
-FOOTER = frame[frame.index('<footer'):frame.index('</body>')]
+FOOTER = frame[frame.index('<footer'):frame.index('</footer>') + len('</footer>')] + '\n'
+
+
+INDEX = (ROOT / 'index.html').read_text()
+GAME_BAND = INDEX[INDEX.index('<section class="band game-band"'):INDEX.index('</section>', INDEX.index('<section class="band game-band"')) + len('</section>')]
+DIALOG = INDEX[INDEX.index('<dialog id="unhookable"'):INDEX.index('</dialog>') + len('</dialog>')]
 
 
 def page(rel, title, desc, main, scripts):
@@ -187,3 +192,50 @@ BUSINESS = '''<main class="band" id="content">
 page('learn/final-check', 'Scam awareness final check', 'Take the free Check Twice final check: 10 questions, 80% to pass, and a certificate you can add to LinkedIn. No name or email needed.', CHECK, ['check.js'])
 page('verify', 'Check a certificate', 'Confirm a Check Twice scam awareness certificate is genuine. Enter the code to see when it was passed and if it is still valid.', VERIFY, ['verify.js'])
 page('for-business', 'Scam awareness training for your team, with proof', 'Free scam awareness training for UK small businesses, with a final check and a certificate code you can record. No accounts and no staff data shared.', BUSINESS, [])
+
+
+GAME = f'''<main id="content">
+{GAME_BAND.replace('<h2 class="sec" id="h-game">Are you unhookable?</h2>', '<h1 id="h-game">Are you unhookable?</h1>').replace('<p class="eyebrow">Spot the Fake</p>', '<p class="eyebrow">Spot the Fake · free game</p>')}
+  <section class="band calm" aria-labelledby="h-team-game">
+    <div class="wrap prose">
+      <h2 id="h-team-game">Play it as a team</h2>
+      <p>Put it on a big screen in a team meeting and vote on each answer before you reveal it. It takes about 10 minutes and starts the right conversations: who would you call, and what would you check?</p>
+      <p>Then work through the <a href="../learn/">six Learn modules</a> and take the <a href="../learn/final-check/">final check</a>.</p>
+    </div>
+  </section>
+</main>
+{DIALOG.replace('<dialog id="unhookable"', '<dialog id="unhookable" data-base="../"')}'''
+
+ABOUT = '''<main class="band" id="content">
+  <div class="wrap prose">
+    <p class="eyebrow">About</p>
+    <h1>About Check Twice</h1>
+    <p class="lead">Check Twice is a free, independent website that helps UK small businesses spot, stop and report scams at work.</p>
+
+    <h2>Who is behind it</h2>
+    <p>I'm Robert Anuta. I work in workplace learning and development in the UK, and I hold the CompTIA Security+ certification. I built Check Twice in my own time because the small firms I know have no IT team, no training budget and no time for a paid platform, yet they are exactly who scammers target.</p>
+    <p>It is a personal project. It is not run by, or on behalf of, any employer, and it is not affiliated with the UK Government, the NCSC (National Cyber Security Centre) or the police.</p>
+
+    <h2>How the content is checked</h2>
+    <ul>
+      <li>Every guide is based on real cases and official UK sources, such as the NCSC, Report Fraud, the FCA (Financial Conduct Authority) and UK Finance. Each page lists its sources and when they were checked.</li>
+      <li>Phone numbers and reporting routes are checked against the official website before they go on the site, and a link checker tests every external link each month.</li>
+      <li>Each guide and module shows when it was last reviewed. Content is reviewed at least once a year, and sooner when a scam or an official route changes.</li>
+      <li>When the training changes in a way that matters, the content version on new certificates goes up.</li>
+    </ul>
+
+    <h2>Corrections</h2>
+    <p>If something is wrong or out of date, please tell me through the anonymous <a href="../contact/">Spotted a mistake?</a> box. I check every report against official sources and fix mistakes as quickly as I can.</p>
+
+    <h2>What Check Twice will never do</h2>
+    <ul>
+      <li>Sell anything, show adverts or take sponsorship that affects the content.</li>
+      <li>Track visitors, or ask for names or email addresses to use the training.</li>
+      <li>Copy the look of government, police or bank websites.</li>
+    </ul>
+    <p>The code and the decisions behind the site are public on <a href="https://github.com/RobertAnuta/cybersecurity-labs/tree/main/06_check-twice-scam-awareness-site">GitHub</a>.</p>
+  </div>
+</main>'''
+
+page('game', 'Are you unhookable? A free scam-spotting game', 'Eight quick challenges based on real UK scams, including one genuine message. Free, about 5 minutes, nothing saved or sent.', GAME, ['games.js'])
+page('about', 'About Check Twice', 'Who runs Check Twice, how the content is checked, and how mistakes are corrected. A free, independent scam awareness project for UK small businesses.', ABOUT, [])

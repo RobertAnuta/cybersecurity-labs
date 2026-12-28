@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://checktwice.co.uk/about/</loc><lastmod>2026-12-28</lastmod><priority>0.8</priority></url>
   <url><loc>https://checktwice.co.uk/contact/</loc><lastmod>2026-12-28</lastmod><priority>0.8</priority></url>
   <url><loc>https://checktwice.co.uk/for-business/</loc><lastmod>2026-12-28</lastmod><priority>0.8</priority></url>
+  <url><loc>https://checktwice.co.uk/game/</loc><lastmod>2026-12-28</lastmod><priority>0.8</priority></url>
   <url><loc>https://checktwice.co.uk/</loc><lastmod>2026-12-28</lastmod><priority>1.0</priority></url>
   <url><loc>https://checktwice.co.uk/learn/01-trust-no-shortcut/</loc><lastmod>2026-12-28</lastmod><priority>0.8</priority></url>
   <url><loc>https://checktwice.co.uk/learn/02-follow-the-money/</loc><lastmod>2026-12-28</lastmod><priority>0.8</priority></url>

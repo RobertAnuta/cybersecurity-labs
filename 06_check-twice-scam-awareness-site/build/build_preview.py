@@ -62,6 +62,7 @@ for path in pages:
     base = '/' if rel == '.' else '/' + rel + '/'
     html = path.read_text()
     html = re.sub(r'<link rel="preload"[^>]*>\n', '', html)
+    html = html.replace('data-base="../"', 'data-base=""')
     if 'assets/check.js' in html or 'assets/verify.js' in html:
         html = html.replace('</head>', MOCK + '</head>', 1)
     html = re.sub(r'<link rel="icon"[^>]*>\n', '', html)

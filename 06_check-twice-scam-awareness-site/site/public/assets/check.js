@@ -183,6 +183,7 @@
 
   function renderResult(res) {
     $('[data-score]').textContent = `You scored ${res.score}%.`;
+    $('[data-score]').className = `fc-result-icon${res.passed ? ' pass' : ''}`;
     const pass = $('[data-pass]');
     const fail = $('[data-fail]');
     pass.hidden = !res.passed;

@@ -41,13 +41,17 @@ def index_body():
       <p class="eyebrow">Toolkit</p>
       <h1>Print it. Pin it. Use it.</h1>
       <p class="lead lib-lead">Free materials to turn good intentions into habits: a card for the office wall, a checklist for the person in charge, a record of who has covered what, and three short exercises for the team. No account, no sign-up, nothing sent to us.</p>
+      <h2 class="sec tk-group" id="h-team-tk">For everyone in the team</h2>
       <div class="cards tk-cards">
-        <a class="card tile" href="safe-card/">{icon('card')}<b>The S.A.F.E. card</b><span>One page for the wall or the staff room: the four steps, who to tell, and the UK numbers to call.</span><span class="go">Open and print</span></a>
-        <a class="card tile" href="checklist/">{icon('check')}<b>Employer checklist</b><span>{sum(len(i) for _, _, i in CHECKS)} checks in six short sections, from payment rules to backups. Tick as you go and see what is left.</span><span class="go">Start the checklist</span></a>
-        <a class="card tile" href="tracker/">{icon('table')}<b>Training tracker</b><span>A simple record of who has covered which topic and when the next refresher is due. You keep it, not us.</span><span class="go">Get the tracker</span></a>
-        <a class="card tile" href="permission-to-pause/">{icon('pause')}<b>Permission to pause</b><span>A card the owner signs: staff may pause any unusual payment, even one that seems to come from the owner.</span><span class="go">Open and sign</span></a>
-        <a class="card tile" href="friday-drill/">{icon('work')}<b>Friday five-minute drill</b><span>Read one scenario aloud at handover. The team agrees what to do, then checks the answer on the back.</span><span class="go">Print the drill</span></a>
-        <a class="card tile" href="trusted-contact-test/">{icon('personal')}<b>Trusted-contact test</b><span>Could your deputy check a supplier's new bank details while you are away? Find out before a scammer does.</span><span class="go">Run the test</span></a>
+        <a class="card tile" href="safe-card/">{icon('card')}<span class="tk-fmt">Printable</span><b>The S.A.F.E. card</b><span>One page for the wall or the staff room: the four steps, who to tell, and the UK numbers to call.</span><span class="go">Open and print</span></a>
+        <a class="card tile" href="friday-drill/">{icon('work')}<span class="tk-fmt">Printable · team activity</span><b>Friday five-minute drill</b><span>Read one scenario aloud at handover. The team agrees what to do, then checks the answer on the back.</span><span class="go">Print the drill</span></a>
+      </div>
+      <h2 class="sec tk-group" id="h-owner-tk">For the owner or manager</h2>
+      <div class="cards tk-cards">
+        <a class="card tile" href="checklist/">{icon('check')}<span class="tk-fmt">Interactive · printable</span><b>Employer checklist</b><span>{sum(len(i) for _, _, i in CHECKS)} checks in six short sections, from payment rules to backups. Tick as you go and see what is left.</span><span class="go">Start the checklist</span></a>
+        <a class="card tile" href="tracker/">{icon('table')}<span class="tk-fmt">Spreadsheet (CSV) · printable</span><b>Training tracker</b><span>A simple record of who has covered which topic and when the next refresher is due. You keep it, not us.</span><span class="go">Get the tracker</span></a>
+        <a class="card tile" href="permission-to-pause/">{icon('pause')}<span class="tk-fmt">Printable · to sign</span><b>Permission to pause</b><span>A card the owner signs: staff may pause any unusual payment, even one that seems to come from the owner.</span><span class="go">Open and sign</span></a>
+        <a class="card tile" href="trusted-contact-test/">{icon('personal')}<span class="tk-fmt">Printable · team activity</span><b>Trusted-contact test</b><span>Could your deputy check a supplier's new bank details while you are away? Find out before a scammer does.</span><span class="go">Run the test</span></a>
       </div>
     </div>
   </section>
@@ -57,7 +61,7 @@ def index_body():
       <p>No training budget needed. Just one short team conversation.</p>
       <ol class="how how-on-calm">
         <li><span><b>Print the S.A.F.E. card</b> and write your own contact on it. Put it where people handle email and payments.</span></li>
-        <li><span><b>Spend 10 minutes with the team.</b> Play <a href="../../#unhookable">Are you unhookable?</a> together and talk about the answers.</span></li>
+        <li><span><b>Spend 10 minutes with the team.</b> Play <a href="../game/">Are you unhookable?</a> together and talk about the answers.</span></li>
         <li><span><b>Run the checklist</b> once now and again every six months. Note what you covered in the tracker.</span></li>
       </ol>
     </div>
@@ -145,7 +149,7 @@ CHECKS = [
    ('You have tested restoring a file in the last 6 months.', 'A backup you cannot restore is not a backup.'),
  ]),
  ('If something goes wrong', 'Decide now, so nobody has to think under pressure.', [
-   ('Your bank\'s fraud number is written down, and staff know about 159.', '159 connects you to your bank if you think you\'re being scammed.'),
+   ('Your bank\'s fraud number is written down, and staff know about 159.', '159 connects you to most UK banks if you think you\'re being scammed.'),
    ('You know to call Report Fraud on 0300 123 2040 during a live cyber attack.', 'Organisations can call 24 hours a day, 7 days a week.'),
    ('You know when to report a personal data breach to the ICO.', 'Within 72 hours of finding out, if it is likely to put people at risk.'),
    ('Someone outside the business can help in an emergency.', 'Your IT provider, insurer or a trusted adviser, with their number written down.'),
@@ -160,15 +164,15 @@ def checklist_body():
         lis = []
         for text, why in items:
             n += 1
-            lis.append(f'<li><label><input type="checkbox" name="c{n}"><span><b>{text}</b><small>{why}</small></span></label></li>')
+            lis.append(f'<li><label><input type="checkbox" name="c{n}"><span><b>{text}</b><small>{why}</small></span></label><label class="ck-na"><input type="checkbox" name="na{n}" data-na> Not applicable</label></li>')
         secs.append(f'<section class="ck-sec" aria-labelledby="ck-{i}"><h2 id="ck-{i}"><span class="ck-n">{i}</span>{title}</h2><p class="ck-intro">{intro}</p><ul class="ck-list">{"".join(lis)}</ul></section>')
     return f'''<main id="content">
   <section class="band">
     <div class="wrap ck-wrap">
       {crumb('Employer checklist')}
       <h1>Employer checklist</h1>
-      <p class="lead lib-lead">{total} checks for the owner or manager. Most take minutes and cost nothing. Tick what is already true, then pick the next three to sort out. Your ticks stay in this browser tab only and are not saved or sent.</p>
-      <div class="ck-bar" role="status" aria-live="polite"><div class="ck-meter"><i class="ck-fill"></i></div><p><b class="ck-count">0</b> of {total} done</p><div class="actions">{PRINT_BTN}<button class="btn ghost" type="button" data-ck-reset>Clear ticks</button></div></div>
+      <p class="lead lib-lead">{total} checks for the owner or manager. Most take minutes and cost nothing. Tick what is already true, mark anything that doesn't apply to you, then pick the next three to sort out. Your ticks stay in this browser tab only and are not saved or sent.</p>
+      <div class="ck-bar" role="status" aria-live="polite"><div class="ck-meter"><i class="ck-fill"></i></div><p><b class="ck-count">0</b> of <b class="ck-total">{total}</b> done</p><div class="actions">{PRINT_BTN}<button class="btn ghost" type="button" data-ck-reset>Clear ticks</button></div></div>
       {"".join(secs)}
       <p class="ck-src">Based on the NCSC (National Cyber Security Centre) <a href="https://www.ncsc.gov.uk/collection/small-organisations-guide-to-cyber-security">Small organisations guide to cyber security</a>, the Stop! Think Fraud advice on payment diversion fraud, and the ICO's guidance on personal data breaches. Check Twice is independent and not affiliated with any of them.</p>
     </div>
