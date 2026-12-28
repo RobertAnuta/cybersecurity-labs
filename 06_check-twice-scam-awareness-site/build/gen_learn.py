@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Generates the Learn section (public/learn/): an overview and six interactive modules."""
-from figs import FIGS
+from figs import FIGS, ILLUS
 import sys, re, html
 sys.path.insert(0, '/home/claude')
 from gen_library import page, ROOT, LOGO
@@ -39,6 +39,9 @@ def concept_step(i, n, title, paras, points, num=None):
     ps = ''.join(f'<p>{p}</p>' for p in paras)
     pts = f'<ul class="ln-points">{"".join(f"<li>{x}</li>" for x in points)}</ul>' if points else ''
     fig = FIGS.get((num, i), '')
+    il = ILLUS.get((num, i))
+    if il:
+        ps = f'<div class="ln-lede"><img class="ln-illo" src="../../assets/learn/{il[0]}" width="720" height="720" alt="{html.escape(il[1])}" decoding="async"><div>{ps}</div></div>'
     return f'''<section class="ln-step" aria-labelledby="c{i}-h"><p class="ln-kind">Key idea {i} of {n}</p><h2 id="c{i}-h" tabindex="-1">{title}</h2>
       <div class="ln-body">{ps}{fig}{'' if fig else pts}</div>
     </section>'''

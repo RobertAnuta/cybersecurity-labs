@@ -74,6 +74,10 @@ for path in pages:
     html = re.sub(r'src="[^"]*assets/hero.svg"', f'src="{hero}"', html)
     for csv in path.parent.glob('*.csv'):
         html = html.replace(f'href="{csv.name}"', 'href="data:text/csv;base64,' + base64.b64encode(csv.read_bytes()).decode() + '"')
+    # inline the module illustrations
+    for img in set(re.findall(r'src="(?:\.\./)+assets/learn/([a-z0-9-]+\.webp)"', html)):
+        fp = root / 'assets' / 'learn' / img
+        html = re.sub(r'src="(?:\.\./)+assets/learn/' + re.escape(img) + '"', 'src="data:image/webp;base64,' + base64.b64encode(fp.read_bytes()).decode() + '"', html)
     # inline local images next to the page (inline local images)
     for img in re.findall(r'<img src="([a-z0-9_-]+\.(?:jpg|png))"', html):
         fp = path.parent / img

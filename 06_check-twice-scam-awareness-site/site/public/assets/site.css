@@ -940,3 +940,8 @@ mark.lv{animation-delay:.5s}mark.lv-a{animation-delay:1.1s}mark.lv-f{animation-d
 @media (prefers-reduced-motion:reduce){.fig *,.gp-post{animation:none!important;opacity:1!important}mark.lv{background:var(--bg);box-shadow:inset 0 -3px 0 var(--c)}}
 .fig-tip{margin:14px 0 0;padding:10px 14px;border-radius:10px;border:1px solid rgba(56,189,248,.4);border-left:4px solid #38BDF8;background:rgba(56,189,248,.1);font-size:15px}
 .fig .q3-start{display:table;margin:0 auto 10px!important}
+/* Ink illustration beside the key idea text */
+.ln-lede{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:22px;align-items:center;margin:0 0 6px}
+.ln-illo{display:block;width:100%;height:auto;aspect-ratio:1;border-radius:18px;border:1px solid rgba(56,189,248,.35);box-shadow:0 14px 34px rgba(0,0,0,.45);animation:figIn .5s ease-out both}
+.ln-lede>div>p:last-child{margin-bottom:0}
+@media (max-width:640px){.ln-lede{grid-template-columns:1fr}.ln-illo{max-width:300px;margin:0 auto}}
