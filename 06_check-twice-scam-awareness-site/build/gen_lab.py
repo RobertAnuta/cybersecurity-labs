@@ -51,7 +51,7 @@ INDEX = '''<main class="band" id="content">
     <h1>Try it safely before it happens for real</h1>
     <p class="lead lib-lead">Three short simulations, about 3 minutes each. You make the decision, see what happens, and learn the habit that keeps you safe. Nothing you type or click is saved or sent.</p>
     <div class="cards lab-cards">
-      <a class="card tile" href="password/"><span class="tk-fmt">About 3 minutes</span><b>Build a strong password</b><span>Watch the strength meter react as you type, then beat the classic mistakes criminals guess first.</span><span class="go">Start</span></a>
+      <a class="card tile" href="password/"><span class="tk-fmt">About 5 minutes</span><b>Guess it, then build it</b><span>Guess a made-up person's password from her social media posts, then build one nobody could guess.</span><span class="go">Start</span></a>
       <a class="card tile" href="attachment/"><span class="tk-fmt">About 3 minutes</span><b>The suspicious attachment</b><span>Three emails, three files. Open, report or check? Look closely: one of them is fine.</span><span class="go">Start</span></a>
       <a class="card tile" href="app-permissions/"><span class="tk-fmt">About 3 minutes</span><b>The app that wants everything</b><span>No password needed: some scams just ask you to click Allow. Spot the risky request, then clean up your connected apps.</span><span class="go">Start</span></a>
     </div>
@@ -59,13 +59,15 @@ INDEX = '''<main class="band" id="content">
 </main>'''
 
 PASSWORD = shell('Strong password', 'Build a strong password',
-  'Criminals don\'t guess passwords one by one. Their software tries millions of common ones and familiar patterns in seconds. See how yours would do.',
-  '''<section class="lab-stage" aria-labelledby="h-pw1" data-lab="password">
-      <div class="st-bar"><span class="st-tag">Simulation</span><h2 id="h-pw1" class="st-title">Password tester</h2></div>
+  'First, see how easily a password can be guessed from someone\'s social media. Then build one that can\'t be.',
+  '''<div data-lab="guess"></div>
+
+    <section class="lab-stage" id="builder" aria-labelledby="h-pw1" data-lab="password">
+      <div class="st-bar"><span class="st-tag">Part 2 · Build</span><h2 id="h-pw1" class="st-title">Build one nobody can guess</h2></div>
       <div class="st-body">
-      <p class="hint" id="pw-hint">Please don't use a real password. Make one up, it stays on this page.</p>
+      <p class="hint" id="pw-hint">Please don't use a real password. Make one up, it stays on this page. Most work systems don't accept spaces, so join words with a hyphen.</p>
       <div class="pw-row">
-        <input id="pw" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="pw-hint pw-level" maxlength="80" placeholder="Try Summer2026! first">
+        <input id="pw" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="pw-hint pw-level" maxlength="80" placeholder="Try Biscuit2019! first">
         <button class="btn ghost" type="button" data-pw-idea>Give me an idea</button>
       </div>
       <div class="pw-meter" aria-hidden="true"><i data-pw-fill></i></div>
@@ -75,6 +77,7 @@ PASSWORD = shell('Strong password', 'Build a strong password',
         <li data-check="common">Not one of the passwords criminals try first</li>
         <li data-check="pattern">Not a word plus numbers and a symbol, like Summer2026!</li>
         <li data-check="words">Three or more random words</li>
+        <li data-check="mix">A capital letter, a number and a symbol (most work systems ask for these)</li>
       </ul>
       <p class="lab-tip" data-pw-tip></p>
       </div>

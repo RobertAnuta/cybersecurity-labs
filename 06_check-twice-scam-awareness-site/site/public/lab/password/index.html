@@ -38,14 +38,16 @@
   <div class="wrap lab" data-lab-root>
     <p class="crumb"><a href="../">Practice Lab</a> <span aria-hidden="true">/</span> Strong password</p>
     <h1>Build a strong password</h1>
-    <p class="lead">Criminals don't guess passwords one by one. Their software tries millions of common ones and familiar patterns in seconds. See how yours would do.</p>
+    <p class="lead">First, see how easily a password can be guessed from someone's social media. Then build one that can't be.</p>
     <p class="fine lab-fine">This is a training simulation. Nothing you type or click here is saved or sent.</p>
-    <section class="lab-stage" aria-labelledby="h-pw1" data-lab="password">
-      <div class="st-bar"><span class="st-tag">Simulation</span><h2 id="h-pw1" class="st-title">Password tester</h2></div>
+    <div data-lab="guess"></div>
+
+    <section class="lab-stage" id="builder" aria-labelledby="h-pw1" data-lab="password">
+      <div class="st-bar"><span class="st-tag">Part 2 · Build</span><h2 id="h-pw1" class="st-title">Build one nobody can guess</h2></div>
       <div class="st-body">
-      <p class="hint" id="pw-hint">Please don't use a real password. Make one up, it stays on this page.</p>
+      <p class="hint" id="pw-hint">Please don't use a real password. Make one up, it stays on this page. Most work systems don't accept spaces, so join words with a hyphen.</p>
       <div class="pw-row">
-        <input id="pw" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="pw-hint pw-level" maxlength="80" placeholder="Try Summer2026! first">
+        <input id="pw" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="pw-hint pw-level" maxlength="80" placeholder="Try Biscuit2019! first">
         <button class="btn ghost" type="button" data-pw-idea>Give me an idea</button>
       </div>
       <div class="pw-meter" aria-hidden="true"><i data-pw-fill></i></div>
@@ -55,6 +57,7 @@
         <li data-check="common">Not one of the passwords criminals try first</li>
         <li data-check="pattern">Not a word plus numbers and a symbol, like Summer2026!</li>
         <li data-check="words">Three or more random words</li>
+        <li data-check="mix">A capital letter, a number and a symbol (most work systems ask for these)</li>
       </ul>
       <p class="lab-tip" data-pw-tip></p>
       </div>

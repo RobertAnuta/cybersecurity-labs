@@ -74,6 +74,97 @@
     show();
   }
 
+
+  /* 0. Guess the password from public posts (a made-up person) */
+  var POSTS = [
+    { ic: 'cake', when: '12 March', text: 'Happy 7th birthday to our Alfie! Where did the time go?' },
+    { ic: 'ball', when: '2 July', text: 'Season ticket renewed for the 10th year in a row. Come on you Harbour Town!' },
+    { ic: 'dog', when: '18 August', text: 'Gotcha day! Biscuit came home with us in 2019 and has chewed every shoe since. Best decision ever.' },
+    { ic: 'ring', when: '5 October', text: 'Ten years married to my best friend today. Here\'s to the next ten.' }
+  ];
+  var ICONS = {
+    cake: '<path d="M10 30h28v10H10z" fill="#F472B6"/><path d="M12 22h24v8H12z" fill="#FBCFE8"/><path d="M24 12v8" stroke="#F59E0B" stroke-width="3" stroke-linecap="round"/><circle cx="24" cy="10" r="3" fill="#FBBF24"/>',
+    ball: '<circle cx="24" cy="26" r="14" fill="#F8FAFC" stroke="#334155" stroke-width="2"/><path d="M24 19l6 4-2 7h-8l-2-7z" fill="#334155"/>',
+    dog: '<ellipse cx="24" cy="28" rx="12" ry="11" fill="#D6A36A"/><ellipse cx="13" cy="22" rx="5" ry="9" fill="#9A6A3A"/><ellipse cx="35" cy="22" rx="5" ry="9" fill="#9A6A3A"/><circle cx="20" cy="26" r="2" fill="#1E293B"/><circle cx="28" cy="26" r="2" fill="#1E293B"/><ellipse cx="24" cy="32" rx="3" ry="2" fill="#1E293B"/>',
+    ring: '<circle cx="20" cy="28" r="9" fill="none" stroke="#FBBF24" stroke-width="3"/><circle cx="29" cy="28" r="9" fill="none" stroke="#E5E7EB" stroke-width="3"/><path d="M20 16l3-4 3 4z" fill="#7DD3FC"/>'
+  };
+  var HINTS = [
+    'Most people build passwords from someone or something they love: a child, a pet, a team.',
+    'It\'s the pet. And most people add a year that matters to them.',
+    'The pet\'s name with a capital letter, the year she came home, then ! because the system asked for a symbol.'
+  ];
+  function initGuess(root) {
+    var el = document.createElement('section');
+    el.className = 'lab-stage';
+    el.setAttribute('aria-labelledby', 'h-guess');
+    el.innerHTML = '<div class="st-bar"><span class="st-tag">Part 1 · Investigate</span><h2 id="h-guess" class="st-title">Guess the password</h2><span class="st-count" aria-live="polite"></span></div><div class="st-prog" aria-hidden="true"><i></i></div><div class="st-body" tabindex="-1"></div><div class="st-foot"><button type="button" class="btn st-next">Next</button></div>';
+    root.appendChild(el);
+    var body = el.querySelector('.st-body'), next = el.querySelector('.st-next'), count = el.querySelector('.st-count'), bar = el.querySelector('.st-prog i');
+    var view = 0;
+    function top() { body.focus({ preventScroll: true }); if (el.getBoundingClientRect().top < 0) el.scrollIntoView({ block: 'start' }); }
+    function intro() {
+      count.textContent = '1 of 3'; bar.style.width = '0%'; next.hidden = false; next.textContent = 'Start investigating';
+      body.innerHTML = '<p class="st-q">How criminals guess passwords</p><div class="gp-facts">' +
+        '<div class="gp-fact"><b>1. Lists first</b><span>Their software starts with millions of passwords from old leaks. In leaked data analysed by the NCSC, 123456 was used by over 23 million accounts.</span></div>' +
+        '<div class="gp-fact"><b>2. Then you</b><span>Next they try what you love: pets, children, teams, birthdays. A lot of it is on social media for anyone to see.</span></div>' +
+        '<div class="gp-fact"><b>3. Then the pattern</b><span>A name, a year, then a symbol at the end. It\'s what most people do when a system asks for a number and a symbol.</span></div></div>' +
+        '<p>Now try it yourself. Jade works in an office. Her work password is built the way most people build theirs. Everything you need is on her public profile.</p>';
+    }
+    function game() {
+      count.textContent = '2 of 3'; bar.style.width = '33%'; next.hidden = true;
+      var tries = 0, hint = 0;
+      body.innerHTML = '<div class="gp-wrap no-gloss"><div class="gp-profile"><p class="gp-tag">Training example: Jade is a made-up person</p><div class="gp-who"><span class="gp-av" aria-hidden="true">JF</span><span><b>Jade Fernsby</b><small>@jade.fernsby · Office manager · Southport</small></span></div>' +
+        '<ul class="gp-posts">' + POSTS.map(function (p, i) {
+          return '<li class="gp-post" style="--d:' + (i * 0.35) + 's"><svg viewBox="0 0 48 48" aria-hidden="true">' + ICONS[p.ic] + '</svg><div><p>' + esc(p.text) + '</p><small>' + esc(p.when) + ' · Public</small></div></li>';
+        }).join('') + '</ul></div>' +
+        '<div class="gp-login"><div class="gp-screen"><p class="gp-sys">Work account sign-in</p><p class="gp-user">jade.fernsby@your-business.example</p>' +
+        '<label for="gp-in">Password</label><div class="gp-row"><input id="gp-in" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="40"><button class="btn" type="button" data-gp-try>Try it</button></div>' +
+        '<p class="gp-rule">Must include a capital letter, a number and a symbol.</p></div>' +
+        '<div class="gp-fb" aria-live="polite" data-gp-fb></div><ol class="gp-hints" data-gp-hints></ol><button class="btn ghost" type="button" data-gp-show hidden>Show me the answer</button></div></div>';
+      var input = body.querySelector('#gp-in'), fb = body.querySelector('[data-gp-fb]'), hints = body.querySelector('[data-gp-hints]'), show = body.querySelector('[data-gp-show]');
+      function addHint() {
+        if (hint < HINTS.length) { var li = document.createElement('li'); li.innerHTML = '<b>Hint ' + (hint + 1) + ':</b> ' + esc(HINTS[hint]); hints.appendChild(li); hint++; }
+        if (hint === HINTS.length) show.hidden = false;
+      }
+      function solved(byHand) {
+        input.disabled = true; body.querySelector('[data-gp-try]').disabled = true; show.hidden = true;
+        body.querySelector('.gp-screen').classList.add('open');
+        fb.className = 'gp-fb ok';
+        fb.innerHTML = '<p><b>' + (byHand ? 'Access granted. You got it in ' + tries + (tries === 1 ? ' guess.' : ' guesses.') : 'The password was Biscuit2019!') + '</b></p><p>A criminal\'s software would try every name and year from those four posts, with the usual symbols, in well under a second.</p>';
+        next.hidden = false; next.textContent = 'What made it easy?';
+        bar.style.width = '66%';
+      }
+      function attempt() {
+        var v = input.value.trim(); if (!v) return;
+        tries++;
+        var n = v.toLowerCase().replace(/[^a-z0-9]/g, '');
+        if (n === 'biscuit2019') return solved(true);
+        var msg = /biscuit/.test(n) ? 'You\'ve found the name! Most people add a number to it. Which year goes with Biscuit?'
+          : /alfie/.test(n) && /2019/.test(n) ? 'Children\'s names are very common, and that\'s the right year. But it isn\'t Alfie.'
+          : /alfie/.test(n) ? 'Good thinking: children\'s names are very common. Not this time, though.'
+          : /2019/.test(n) ? 'Right year. Now, what does it go with?'
+          : /harbour|town/.test(n) ? 'Football teams are a classic choice. Close, but not this one.'
+          : 'Access denied. Look at the posts again: names and years are the usual ingredients.';
+        fb.className = 'gp-fb no';
+        fb.innerHTML = '<p><b>Access denied.</b> ' + esc(msg.replace(/^Access denied\. /, '')) + '</p>';
+        addHint();
+        input.select();
+      }
+      body.querySelector('[data-gp-try]').addEventListener('click', attempt);
+      input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); attempt(); } });
+      show.addEventListener('click', function () { solved(false); });
+    }
+    function lesson() {
+      count.textContent = '3 of 3'; bar.style.width = '100%';
+      next.hidden = false; next.textContent = 'Play again';
+      body.innerHTML = '<p class="st-q">What made it easy</p><ul class="gp-lesson"><li><b>It was about her.</b> Her dog\'s name and the year she came home were both public.</li><li><b>It followed the pattern.</b> Capital, name, year, symbol: the system\'s rules were met, but the password was still weak.</li><li><b>One post was enough.</b> Criminals combine everything they can find, so anything personal is risky.</li></ul>' +
+        '<p>Next, build a password that nobody could guess from your posts. <a href="#builder">Go to Part 2</a>.</p>';
+    }
+    var views = [intro, game, lesson];
+    next.addEventListener('click', function () { view = (view + 1) % views.length; views[view](); top(); });
+    intro();
+  }
+
   /* 1. Password strength */
   var COMMON = ['123456', '123456789', 'password', 'password1', 'qwerty', 'qwerty123', '111111', '12345678', 'abc123', 'iloveyou', 'admin', 'welcome', 'welcome1', 'letmein', 'monkey', 'dragon', 'football', 'liverpool', 'arsenal', 'chelsea', 'manutd', 'sunshine', 'princess', 'baseball', 'shadow', 'master', 'superman', 'trustno1', 'starwars', 'passw0rd', 'p@ssw0rd', 'changeme', 'summer', 'winter', 'spring', 'autumn', 'london', 'england'];
   var WORDS = ['kettle', 'orbit', 'marmalade', 'tulip', 'gravel', 'anchor', 'violin', 'pebble', 'lantern', 'walrus', 'copper', 'meadow', 'biscuit', 'canyon', 'saddle', 'puffin', 'oyster', 'thimble', 'glacier', 'parsnip', 'harbour', 'comet', 'velvet', 'tractor'];
@@ -81,13 +172,15 @@
   function grade(pw) {
     var low = pw.toLowerCase();
     var bare = low.replace(/[^a-z]/g, '');
-    var words = pw.split(/[\s\-_.,+]+|(?=[A-Z][a-z])/).filter(function (w) { return /^[a-zA-Z]{3,}$/.test(w); });
+    var words = pw.replace(/([a-z])([A-Z])/g, '$1 $2').match(/[A-Za-z]{3,}/g) || [];
     var c = {
       len: pw.length >= 15,
       common: pw.length > 0 && COMMON.indexOf(low) < 0 && COMMON.indexOf(bare) < 0 && !COMMON.some(function (w) { return w.length > 5 && low.indexOf(w) === 0; }),
       pattern: pw.length > 0 && !/^[A-Za-z]+[0-9]{1,4}[^A-Za-z0-9]{0,3}$/.test(pw) && !/^(.)\1+$/.test(pw),
-      words: words.length >= 3
+      words: words.length >= 3,
+      mix: /[A-Z]/.test(pw) && /[0-9]/.test(pw) && /[^A-Za-z0-9\s]/.test(pw)
     };
+    if (c.words) c.pattern = true;
     var pool = (/[a-z]/.test(pw) ? 26 : 0) + (/[A-Z]/.test(pw) ? 26 : 0) + (/[0-9]/.test(pw) ? 10 : 0) + (/[^A-Za-z0-9]/.test(pw) ? 20 : 0);
     var bits = pw.length * Math.log2(Math.max(pool, 1));
     if (c.words) bits = Math.max(bits, words.length * 11 + 10);
@@ -104,9 +197,11 @@
   ];
   var TIPS = {
     common: 'This is on the lists criminals try first. Avoid names of teams, seasons, places and pets.',
-    pattern: 'A word, then numbers, then a symbol is exactly what guessing tools try next. Summer2026! is weak for this reason.',
+    pattern: 'A word, then numbers, then a symbol is exactly what guessing tools try next. Biscuit2019! is weak for this reason.',
     len: 'Length matters most. Aim for at least 15 characters.',
-    words: 'An easy way to get length: three random words, like kettle orbit marmalade.'
+    words: 'An easy way to get length: three random words joined up, like Kettle-Orbit-Marmalade47.',
+    mix: 'Most work systems ask for a capital letter, a number and a symbol. Capitals on each word, a hyphen between them and a number at the end covers all three.',
+    space: 'Some systems don\'t accept spaces. Join the words with a hyphen instead, like Kettle-Orbit-Marmalade47.'
   };
 
   function initPassword(root) {
@@ -122,26 +217,27 @@
       fill.className = 'l' + g.level;
       lvl.innerHTML = '<b>' + LEVELS[g.level][0] + ':</b> ' + LEVELS[g.level][1];
       root.querySelectorAll('[data-check]').forEach(function (li) { li.className = g.c[li.dataset.check] ? 'ok' : 'no'; });
-      var miss = ['common', 'pattern', 'len', 'words'].filter(function (k) { return !g.c[k]; })[0];
+      var miss = ['common', 'pattern', 'len', 'words', 'mix'].filter(function (k) { return !g.c[k]; })[0];
+      if (!miss && /\s/.test(pw)) miss = 'space';
       tip.textContent = miss ? TIPS[miss] : 'Nice. One more thing: never reuse it on another site.';
     }
     input.addEventListener('input', update);
     root.querySelector('[data-pw-idea]').addEventListener('click', function () {
-      var w = WORDS.slice().sort(function () { return Math.random() - 0.5; }).slice(0, 3);
-      input.value = w.join(' ');
+      var w = WORDS.slice().sort(function () { return Math.random() - 0.5; }).slice(0, 3).map(function (x) { return x[0].toUpperCase() + x.slice(1); });
+      input.value = w.join('-') + (10 + Math.floor(Math.random() * 90));
       update();
       input.focus();
     });
   }
 
   var PAIRS = [
-    ['P@ssw0rd!', 'kettle orbit marmalade', 1, 'Swapping letters for symbols (a to @, o to 0) is one of the first tricks guessing tools try. Three random words are longer and far harder to guess.'],
-    ['Liverpool1892', 'tulip gravel anchor sky', 1, 'A football club and a year someone could find out about you are guessed quickly. Four random words win easily.'],
-    ['Biscuit2019 (the dog\'s name and the year you got her)', 'walrus copper meadow', 1, 'Pets, children, birthdays and years appear on social media. Criminals use them. Random words are not about you, so they can\'t be looked up.']
+    ['P@ssw0rd!', 'Kettle-Orbit-Marmalade7', 1, 'Swapping letters for symbols (a to @, o to 0) is one of the first tricks guessing tools try. Three random words are longer and far harder to guess, and still have a capital, a number and a symbol.'],
+    ['Liverpool1892!', 'Tulip-Gravel-Anchor-Sky4', 1, 'A football club and a year someone could find out about you are guessed quickly. Four random words win easily.'],
+    ['Biscuit2019! (the one you just guessed)', 'Walrus-Copper-Meadow82', 1, 'Pets, children, birthdays and years appear on social media, as you just saw. Random words are not about you, so they can\'t be looked up.']
   ];
   function initPwQuiz(root) {
     stage(root, {
-      title: 'Which one is stronger?',
+      tag: 'Part 3 · Test', title: 'Which one is stronger?',
       steps: PAIRS.map(function (p) {
         return function (body, answered) {
           body.innerHTML = '<p class="st-q">Which password would take a criminal longer to crack?</p>';
@@ -244,6 +340,6 @@
     });
   }
 
-  var map = { password: initPassword, 'pw-quiz': initPwQuiz, attachment: initAttachment, apps: initApps };
+  var map = { guess: initGuess, password: initPassword, 'pw-quiz': initPwQuiz, attachment: initAttachment, apps: initApps };
   document.querySelectorAll('[data-lab]').forEach(function (el) { var f = map[el.dataset.lab]; if (f) f(el); });
 })();
