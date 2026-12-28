@@ -104,7 +104,7 @@ A `security.txt` file at `/.well-known/security.txt` tells researchers how to re
 
 ## Testing
 
-- Practice Lab (`/lab/`): three browser-only simulations (password strength, suspicious attachment, app permissions). Nothing typed is sent or stored.
+- Hands-on simulations inside the Learn modules (`assets/lab.js`): consent phishing in Module 01, password guessing from public posts and security questions in Module 03, suspicious attachments in Module 04. The module Next button stays locked until the simulation is finished. Nothing typed is sent or stored; completed modules are remembered only in the browser (localStorage).
 - 29 Node tests for the Worker (`site/test/`), run with `npm test`. For the mistake box they cover input validation, the honeypot, wrong origins, missing or failed Turnstile checks, a missing secret (the box fails closed), oversized requests, that no IP address or email address is ever stored, and the 90-day clean-up. For the final check they cover that papers never include answers, the 80% pass mark, tampered and expired papers, codes signed with another key, changed codes (including a change to the padding bit only), 200 random codes that must all verify, expiry after a year, and that results never reveal the right answers.
 - GitHub runs the tests on every pull request, CodeQL scans the code, and two monthly jobs run an OWASP ZAP baseline scan of the live site and check every external link.
 - Playwright scripts (`tests/browser/`) that play the game end to end, complete all 6 modules including the quiz and certificate, use the toolkit, and screenshot the library on desktop and mobile.

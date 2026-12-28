@@ -44,6 +44,13 @@ def concept_step(i, n, title, paras, points):
 FOCUS = {'01': 'Spot phishing and scams', '02': 'Prevent payment fraud', '03': 'Protect your accounts', '04': 'Protect devices and data', '05': 'Use AI safely', '06': 'Respond to an incident'}
 REVIEWED = '28 December 2026'
 
+# Hands-on simulations inside modules (public/assets/lab.js). The module's Next button stays locked until it is finished.
+LABS = {
+    '01': ('apps', 'The app that wants everything', 'Some phishing never asks for your password. It asks you to click Allow. See what happens, then clean up a list of connected apps.'),
+    '03': ('passwords', 'How passwords get guessed', 'Read how criminals guess passwords, then think like one: investigate two made-up people from their public posts, and finish with a short test.'),
+    '04': ('attachment', 'The suspicious attachment', 'Three emails, three files. For each one, decide: open it, check with the sender, or report it. Point at a file to see its full name.'),
+}
+
 def module_page(m, idx):
     steps = []
     h = m['hook']
@@ -52,6 +59,13 @@ def module_page(m, idx):
         steps.append(concept_step(i, len(m['concepts']), *c))
     for k, s in enumerate(m['scenarios'], 1):
         steps.append(choice_step(f's{k}', 'Try this one' if k == 1 else 'One more', *s))
+    if m['num'] in LABS:
+        key, title, intro = LABS[m['num']]
+        steps.append(f'''<section class="ln-step lab-step" aria-labelledby="lab-h"><p class="ln-kind">Hands-on simulation</p><h2 id="lab-h" tabindex="-1">{title}</h2>
+      <p>{intro} Nothing you type or click is saved or sent.</p>
+      <div data-lab="{key}"></div>
+      <noscript><p>This simulation needs JavaScript. You can carry on with the next step.</p></noscript>
+    </section>''')
     safe = ''.join(f'<div><strong><b>{l}</b>{r}</strong><p>{t}</p></div>' for (l, r), t in zip(LETTERS, m['safe']))
     steps.append(f'''<section class="ln-step" aria-labelledby="r-h"><p class="ln-kind">Recap</p><h2 id="r-h" tabindex="-1">Your S.A.F.E. move for this topic</h2>
       <div class="method method-2">{safe}</div>
@@ -100,8 +114,8 @@ def module_page(m, idx):
   </section>
   <section class="band ln-band">
     <div class="wrap ln-wrap">
-      <div class="ln" data-pass="4">
-        <div class="ln-top"><div class="ln-meter"><i class="ln-fill"></i></div><p class="ln-count">{len(steps)} steps</p></div>
+      <div class="ln" data-pass="4" data-module="{m['num']}">
+        <div class="ln-top"><span class="st-tag">Module {m['num']}</span><p class="ln-count">{len(steps)} steps</p><p class="ln-score" aria-live="polite" hidden></p><div class="ln-meter"><i class="ln-fill"></i></div></div>
         {''.join(steps)}
         <nav class="ln-nav" aria-label="Module steps" hidden><button type="button" class="btn ghost ln-prev">Back</button><button type="button" class="btn ln-next">Next</button></nav>
       </div>
@@ -115,7 +129,7 @@ def module_page(m, idx):
         srcs.append(('NCSC: The hidden risks of shadow AI', 'https://www.ncsc.gov.uk/blogs/the-hidden-risks-of-shadow-ai'))
     if m['num'] == '02':
         srcs.append(('Stop! Think Fraud: Protecting your business', 'https://stopthinkfraud.campaign.gov.uk/protecting-your-business'))
-    return page(2, f"Module {m['num']}: {m['title']}", html.escape(m['tagline'], quote=True), body, current='learn', extra_sources=srcs, scripts=['learn.js'])
+    return page(2, f"Module {m['num']}: {m['title']}", html.escape(m['tagline'], quote=True), body, current='learn', extra_sources=srcs, scripts=(['lab.js', 'learn.js'] if m['num'] in LABS else ['learn.js']))
 
 def next_link(idx):
     if idx + 1 < len(MODULES):
@@ -124,12 +138,13 @@ def next_link(idx):
     return '<a class="btn ghost" href="../../toolkit/">Open the Toolkit</a>'
 
 def index_page():
-    cards = ''.join(f'''<a class="card ln-card" href="{m['num']}-{m['slug']}/">
+    cards = ''.join(f'''<a class="card ln-card" href="{m['num']}-{m['slug']}/" data-module="{m['num']}">
         <span class="ln-num">{m['num']}</span>
         <b>{m['title']}</b>
         <span class="ln-focus">{FOCUS[m['num']]}</span>
         <span>{m['tagline']}</span>
-        <span class="ln-mins">About {m['mins']} minutes · certificate</span>
+        <span class="ln-mins">About {m['mins']} minutes · certificate{' · <b>hands-on simulation</b>' if m['num'] in LABS else ''}</span>
+        <span class="ln-done" hidden>Completed</span>
         <span class="go">Start module {m['num']}</span>
       </a>''' for m in MODULES)
     total = sum(m['mins'] for m in MODULES)
@@ -140,6 +155,7 @@ def index_page():
       <h1>Six short modules. One safe habit.</h1>
       <p class="lead lib-lead">Free, self-paced lessons for everyone at work, from reception to the director. Each one takes about 12 to 15 minutes, uses real situations, and ends with a quick check and a certificate you can print. No account, no tracking, nothing sent to us.</p>
       <ul class="ln-facts"><li><b>{len(MODULES)} modules</b><span>about {total} minutes in total</span></li><li><b>Real scenarios</b><span>choose what you would do</span></li><li><b>Certificate</b><span>printed on your own device</span></li><li><b>For IT staff too</b><span>a technical note in every module</span></li></ul>
+      <div class="ln-progress" data-ln-progress hidden><p><b data-ln-done>0</b> of {len(MODULES)} modules completed in this browser</p><div class="ln-meter"><i class="ln-fill"></i></div></div>
       <div class="ln-grid">{cards}</div>
       <div class="card final-cta">
         <div>
@@ -148,14 +164,6 @@ def index_page():
           <p>10 questions, about 10 minutes. Pass with 80% and get a certificate your employer can check, and that you can add to LinkedIn.</p>
         </div>
         <a class="btn" href="final-check/">Take the final check</a>
-      </div>
-      <div class="card final-cta">
-        <div>
-          <p class="eyebrow">Hands-on practice</p>
-          <h2>Try the Practice Lab</h2>
-          <p>Three short simulations, about 3 minutes each: build a strong password, deal with a suspicious attachment and stop an app that wants too much access.</p>
-        </div>
-        <a class="btn ghost" href="../lab/">Open the Practice Lab</a>
       </div>
     </div>
   </section>
@@ -175,7 +183,7 @@ def index_page():
   </section>
 </main>'''
     return page(1, 'Learn: free cyber security awareness modules', 'Six free, self-paced cyber security awareness modules for UK small businesses, with real scenarios, a quick check and a printable certificate.', body, current='learn',
-                extra_sources=[('NCSC: Small organisations guide to cyber security', 'https://www.ncsc.gov.uk/collection/small-organisations-guide-to-cyber-security')])
+                extra_sources=[('NCSC: Small organisations guide to cyber security', 'https://www.ncsc.gov.uk/collection/small-organisations-guide-to-cyber-security')], scripts=['learn.js'])
 
 def main():
     ln = ROOT / 'learn'

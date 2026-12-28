@@ -33,48 +33,6 @@
     box.appendChild(wrap);
   }
 
-  /* A focused stage: one step at a time, with a progress bar and a result screen */
-  function stage(host, opts) {
-    var el = document.createElement('section');
-    el.className = 'lab-stage';
-    var hid = 'st-h-' + Math.random().toString(36).slice(2, 7);
-    el.setAttribute('aria-labelledby', hid);
-    el.innerHTML = '<div class="st-bar"><span class="st-tag">' + (opts.tag || 'Simulation') + '</span><h2 id="' + hid + '" class="st-title">' + esc(opts.title) + '</h2><span class="st-count" aria-live="polite"></span></div>' +
-      '<div class="st-prog" aria-hidden="true"><i></i></div><div class="st-body" tabindex="-1"></div><div class="st-foot"><button type="button" class="btn st-next" hidden>Next</button></div>';
-    host.appendChild(el);
-    var body = el.querySelector('.st-body'), next = el.querySelector('.st-next'), count = el.querySelector('.st-count'), bar = el.querySelector('.st-prog i');
-    var i = 0, score = 0, n = opts.steps.length;
-    function show() {
-      body.innerHTML = '';
-      next.hidden = true;
-      count.textContent = n > 1 ? (i + 1) + ' of ' + n : '';
-      bar.style.width = (i / n * 100) + '%';
-      opts.steps[i](body, function (ok) {
-        if (ok) score++;
-        bar.style.width = ((i + 1) / n * 100) + '%';
-        next.textContent = i === n - 1 ? 'See my result' : 'Next';
-        next.hidden = false;
-      });
-    }
-    function top() { body.focus({ preventScroll: true }); if (el.getBoundingClientRect().top < 0) el.scrollIntoView({ block: 'start' }); }
-    next.addEventListener('click', function () {
-      i++;
-      if (i < n) show();
-      else {
-        next.hidden = true;
-        count.textContent = 'Done';
-        bar.style.width = '100%';
-        var good = score === n;
-        body.innerHTML = '<div class="st-result"><p class="st-big"><b>' + score + '</b> of ' + n + '</p><p class="st-msg">' + esc(opts.result(score, n)) + '</p><button type="button" class="btn ghost" data-again>Try again</button></div>';
-        body.querySelector('.st-result').classList.toggle('all', good);
-        body.querySelector('[data-again]').addEventListener('click', function () { i = 0; score = 0; show(); top(); });
-      }
-      top();
-    });
-    show();
-  }
-
-
   /* 0. Guess the password from public posts (a made-up person) */
   var POSTS = [
     { ic: 'cake', when: '12 March', text: 'Happy 7th birthday to our Alfie! Where did the time go?' },
@@ -93,46 +51,115 @@
     'It\'s the pet. And most people add a year that matters to them.',
     'The pet\'s name with a capital letter, the year she came home, then ! because the system asked for a symbol.'
   ];
-  function initGuess(root) {
+
+  /* A focused stage: one step at a time, with a progress bar and a result screen.
+     When the result screen is reached, the host gets the class lab-done and a lab:done event,
+     so a Learn module can unlock its Next button. */
+  function stage(host, opts) {
     var el = document.createElement('section');
     el.className = 'lab-stage';
-    el.setAttribute('aria-labelledby', 'h-guess');
-    el.innerHTML = '<div class="st-bar"><span class="st-tag">Part 1 · Investigate</span><h2 id="h-guess" class="st-title">Guess the password</h2><span class="st-count" aria-live="polite"></span></div><div class="st-prog" aria-hidden="true"><i></i></div><div class="st-body" tabindex="-1"></div><div class="st-foot"><button type="button" class="btn st-next">Next</button></div>';
-    root.appendChild(el);
+    var hid = 'st-h-' + Math.random().toString(36).slice(2, 7);
+    el.setAttribute('aria-labelledby', hid);
+    el.innerHTML = '<div class="st-bar"><span class="st-tag">' + esc(opts.tag || 'Simulation') + '</span><h3 id="' + hid + '" class="st-title">' + esc(opts.title) + '</h3><span class="st-count" aria-live="polite"></span></div>' +
+      '<div class="st-prog" aria-hidden="true"><i></i></div><div class="st-body" tabindex="-1"></div><div class="st-foot"><button type="button" class="btn st-next" hidden>Next</button></div>';
+    host.appendChild(el);
     var body = el.querySelector('.st-body'), next = el.querySelector('.st-next'), count = el.querySelector('.st-count'), bar = el.querySelector('.st-prog i');
-    var view = 0;
+    var i = 0, score = 0, scored = 0, n = opts.steps.length;
+    function show() {
+      body.innerHTML = '';
+      next.hidden = true;
+      count.textContent = (i + 1) + ' of ' + n;
+      bar.style.width = (i / n * 100) + '%';
+      opts.steps[i](body, function (ok, label) {
+        if (ok !== null && ok !== undefined) { scored++; if (ok) score++; }
+        bar.style.width = ((i + 1) / n * 100) + '%';
+        next.textContent = label || (i === n - 1 ? 'See my result' : 'Next');
+        next.hidden = false;
+      });
+    }
     function top() { body.focus({ preventScroll: true }); if (el.getBoundingClientRect().top < 0) el.scrollIntoView({ block: 'start' }); }
-    function intro() {
-      count.textContent = '1 of 3'; bar.style.width = '0%'; next.hidden = false; next.textContent = 'Start investigating';
+    next.addEventListener('click', function () {
+      i++;
+      if (i < n) show();
+      else {
+        next.hidden = true;
+        count.textContent = 'Done';
+        bar.style.width = '100%';
+        var res = document.createElement('div');
+        res.className = 'st-result' + (score === scored ? ' all' : '');
+        res.innerHTML = (scored ? '<p class="st-big"><b>' + score + '</b> of ' + scored + '</p>' : '') + '<div class="st-msg">' + opts.result(score, scored) + '</div><button type="button" class="btn ghost" data-again>Try again</button>';
+        body.innerHTML = '';
+        body.appendChild(res);
+        res.querySelector('[data-again]').addEventListener('click', function () { i = 0; score = 0; scored = 0; show(); top(); });
+        host.classList.add('lab-done');
+        host.dispatchEvent(new CustomEvent('lab:done', { bubbles: true }));
+      }
+      top();
+    });
+    show();
+  }
+
+  /* Passwords: read, investigate two made-up people, then a short test */
+  function profile(p) {
+    return '<div class="gp-profile"><p class="gp-tag">Training example: ' + esc(p.first) + ' is a made-up person</p><div class="gp-who"><span class="gp-av" aria-hidden="true" style="background:' + p.colour + '">' + p.initials + '</span><span><b>' + esc(p.name) + '</b><small>' + esc(p.bio) + '</small></span></div>' +
+      '<ul class="gp-posts">' + p.posts.map(function (x, k) {
+        return '<li class="gp-post" style="--d:' + (k * 0.35) + 's"><svg viewBox="0 0 48 48" aria-hidden="true">' + ICONS[x.ic] + '</svg><div><p>' + esc(x.text) + '</p><small>' + esc(x.when) + ' · Public</small></div></li>';
+      }).join('') + '</ul></div>';
+  }
+  var JADE = { first: 'Jade', name: 'Jade Fernsby', initials: 'JF', colour: '#9D174D', bio: '@jade.fernsby · Office manager · Southport', posts: POSTS };
+  var MARCUS = { first: 'Marcus', name: 'Marcus Bell', initials: 'MB', colour: '#1E40AF', bio: '@marcus.bell · Warehouse supervisor · Leeds', posts: [
+    { ic: 'dog', when: '3 February', text: 'Throwback to me and Rex, my first dog, in 1995. Best boy there ever was.' },
+    { ic: 'house', when: '21 April', text: 'Back home in Whitby for the weekend. Nothing beats the town you grew up in.' },
+    { ic: 'school', when: '9 June', text: 'Brilliant reunion with the class of \'98 from St Anne\'s Primary. Some of you haven\'t aged a day!' },
+    { ic: 'cake', when: '4 September', text: 'Poppy\'s first day at big school today. Proud dad.' }
+  ] };
+  ICONS.house = '<path d="M10 24L24 12l14 12v14H10z" fill="#FDE68A"/><path d="M8 25L24 11l16 14" fill="none" stroke="#B45309" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="20" y="28" width="8" height="10" fill="#B45309"/>';
+  ICONS.school = '<rect x="10" y="18" width="28" height="20" fill="#BFDBFE"/><path d="M8 19L24 10l16 9" fill="#1D4ED8"/><rect x="21" y="28" width="6" height="10" fill="#1E3A8A"/><rect x="13" y="22" width="5" height="5" fill="#fff"/><rect x="30" y="22" width="5" height="5" fill="#fff"/>';
+
+  var SECQ = [
+    { q: 'What was the name of your first pet?', ok: ['rex'], hints: ['Look for an old photo or a throwback post.', 'His first dog appears in the February post.'] },
+    { q: 'In which town did you grow up?', ok: ['whitby'], hints: ['People love posting about going "back home".', 'It\'s in the April post.'] },
+    { q: 'What was the name of your primary school?', ok: ['stannes', 'stannesprimary', 'saintannes', 'saintannesprimary', 'stannesprimaryschool'], hints: ['School reunions are a gift to criminals.', 'Check the June post. St Anne\'s is enough.'] }
+  ];
+
+  var TEST = [
+    { o: ['Password123!', 'Liverpool2026!', 'Lantern-Pebble-Violin8', 'Qwerty!2026'], a: 2, why: 'Three random words are long and unpredictable. The others are on the lists guessing tools try first.' },
+    { o: ['Biscuit2019!', 'B1scu1t2019!', 'Biscuit-2019-Dog!', 'Walrus-Copper-Meadow82'], a: 3, why: 'Swapping letters for numbers, or adding more about the dog, doesn\'t help. Anything about you can be found.' },
+    { o: ['Summer2026!', 'Summer2026!Summer2026!', 'S#mm3r2026', 'Thimble-Comet-Saddle41'], a: 3, why: 'Repeating a weak password makes it longer, but guessing tools try repeats too.' },
+    { o: ['Jade1984!', 'Glacier-Parsnip-Harbour3', '123456789qwe', '!!!!!!!!!!!!!!!'], a: 1, why: 'Names with a birth year, keyboard patterns and one repeated character are all guessed quickly.', q: 'Which is the most secure password?' },
+    { q: 'You already have a strong password for your bank. What should you use for your work email?', o: ['The same strong password. It\'s strong, after all.', 'The bank password with a 2 on the end', 'A new strong password, saved in a password manager', 'A strong password written on a note under the keyboard'], a: 2, why: 'If one site is breached, criminals try the same password everywhere else. One password per account, and a password manager remembers them for you.' }
+  ];
+
+  function initPasswords(root) {
+    var steps = [];
+    // 1. Read
+    steps.push(function (body, answered) {
       body.innerHTML = '<p class="st-q">How criminals guess passwords</p><div class="gp-facts">' +
         '<div class="gp-fact"><b>1. Lists first</b><span>Their software starts with millions of passwords from old leaks. In leaked data analysed by the NCSC, 123456 was used by over 23 million accounts.</span></div>' +
         '<div class="gp-fact"><b>2. Then you</b><span>Next they try what you love: pets, children, teams, birthdays. A lot of it is on social media for anyone to see.</span></div>' +
         '<div class="gp-fact"><b>3. Then the pattern</b><span>A name, a year, then a symbol at the end. It\'s what most people do when a system asks for a number and a symbol.</span></div></div>' +
-        '<p>Now try it yourself. Jade works in an office. Her work password is built the way most people build theirs. Everything you need is on her public profile.</p>';
-    }
-    function game() {
-      count.textContent = '2 of 3'; bar.style.width = '33%'; next.hidden = true;
+        '<p>Now it\'s your turn to think like a criminal. You\'ll look at two public profiles. Everything you need is in the posts.</p>';
+      answered(null, 'Start investigating');
+    });
+    // 2. Jade: guess the password
+    steps.push(function (body, answered) {
       var tries = 0, hint = 0;
-      body.innerHTML = '<div class="gp-wrap no-gloss"><div class="gp-profile"><p class="gp-tag">Training example: Jade is a made-up person</p><div class="gp-who"><span class="gp-av" aria-hidden="true">JF</span><span><b>Jade Fernsby</b><small>@jade.fernsby · Office manager · Southport</small></span></div>' +
-        '<ul class="gp-posts">' + POSTS.map(function (p, i) {
-          return '<li class="gp-post" style="--d:' + (i * 0.35) + 's"><svg viewBox="0 0 48 48" aria-hidden="true">' + ICONS[p.ic] + '</svg><div><p>' + esc(p.text) + '</p><small>' + esc(p.when) + ' · Public</small></div></li>';
-        }).join('') + '</ul></div>' +
+      body.innerHTML = '<p class="st-q">Investigation 1: guess Jade\'s work password</p><div class="gp-wrap no-gloss">' + profile(JADE) +
         '<div class="gp-login"><div class="gp-screen"><p class="gp-sys">Work account sign-in</p><p class="gp-user">jade.fernsby@your-business.example</p>' +
         '<label for="gp-in">Password</label><div class="gp-row"><input id="gp-in" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="40"><button class="btn" type="button" data-gp-try>Try it</button></div>' +
         '<p class="gp-rule">Must include a capital letter, a number and a symbol.</p></div>' +
         '<div class="gp-fb" aria-live="polite" data-gp-fb></div><ol class="gp-hints" data-gp-hints></ol><button class="btn ghost" type="button" data-gp-show hidden>Show me the answer</button></div></div>';
-      var input = body.querySelector('#gp-in'), fb = body.querySelector('[data-gp-fb]'), hints = body.querySelector('[data-gp-hints]'), show = body.querySelector('[data-gp-show]');
+      var input = body.querySelector('#gp-in'), fb = body.querySelector('[data-gp-fb]'), hints = body.querySelector('[data-gp-hints]'), show = body.querySelector('[data-gp-show]'), btn = body.querySelector('[data-gp-try]');
       function addHint() {
         if (hint < HINTS.length) { var li = document.createElement('li'); li.innerHTML = '<b>Hint ' + (hint + 1) + ':</b> ' + esc(HINTS[hint]); hints.appendChild(li); hint++; }
         if (hint === HINTS.length) show.hidden = false;
       }
       function solved(byHand) {
-        input.disabled = true; body.querySelector('[data-gp-try]').disabled = true; show.hidden = true;
+        input.disabled = true; btn.disabled = true; show.hidden = true;
         body.querySelector('.gp-screen').classList.add('open');
         fb.className = 'gp-fb ok';
-        fb.innerHTML = '<p><b>' + (byHand ? 'Access granted. You got it in ' + tries + (tries === 1 ? ' guess.' : ' guesses.') : 'The password was Biscuit2019!') + '</b></p><p>A criminal\'s software would try every name and year from those four posts, with the usual symbols, in well under a second.</p>';
-        next.hidden = false; next.textContent = 'What made it easy?';
-        bar.style.width = '66%';
+        fb.innerHTML = '<p><b>' + (byHand ? 'Access granted in ' + tries + (tries === 1 ? ' guess.' : ' guesses.') : 'The password was Biscuit2019!') + '</b></p><p>It met every rule the system asked for, and it was still weak. A criminal\'s software would try every name and year from those posts in well under a second.</p>';
+        answered(byHand ? true : false, 'Next investigation');
       }
       function attempt() {
         var v = input.value.trim(); if (!v) return;
@@ -144,107 +171,67 @@
           : /alfie/.test(n) ? 'Good thinking: children\'s names are very common. Not this time, though.'
           : /2019/.test(n) ? 'Right year. Now, what does it go with?'
           : /harbour|town/.test(n) ? 'Football teams are a classic choice. Close, but not this one.'
-          : 'Access denied. Look at the posts again: names and years are the usual ingredients.';
+          : 'Look at the posts again: names and years are the usual ingredients.';
         fb.className = 'gp-fb no';
-        fb.innerHTML = '<p><b>Access denied.</b> ' + esc(msg.replace(/^Access denied\. /, '')) + '</p>';
+        fb.innerHTML = '<p><b>Access denied.</b> ' + esc(msg) + '</p>';
         addHint();
         input.select();
       }
-      body.querySelector('[data-gp-try]').addEventListener('click', attempt);
+      btn.addEventListener('click', attempt);
       input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); attempt(); } });
       show.addEventListener('click', function () { solved(false); });
-    }
-    function lesson() {
-      count.textContent = '3 of 3'; bar.style.width = '100%';
-      next.hidden = false; next.textContent = 'Play again';
-      body.innerHTML = '<p class="st-q">What made it easy</p><ul class="gp-lesson"><li><b>It was about her.</b> Her dog\'s name and the year she came home were both public.</li><li><b>It followed the pattern.</b> Capital, name, year, symbol: the system\'s rules were met, but the password was still weak.</li><li><b>One post was enough.</b> Criminals combine everything they can find, so anything personal is risky.</li></ul>' +
-        '<p>Next, build a password that nobody could guess from your posts. <a href="#builder">Go to Part 2</a>.</p>';
-    }
-    var views = [intro, game, lesson];
-    next.addEventListener('click', function () { view = (view + 1) % views.length; views[view](); top(); });
-    intro();
-  }
-
-  /* 1. Password strength */
-  var COMMON = ['123456', '123456789', 'password', 'password1', 'qwerty', 'qwerty123', '111111', '12345678', 'abc123', 'iloveyou', 'admin', 'welcome', 'welcome1', 'letmein', 'monkey', 'dragon', 'football', 'liverpool', 'arsenal', 'chelsea', 'manutd', 'sunshine', 'princess', 'baseball', 'shadow', 'master', 'superman', 'trustno1', 'starwars', 'passw0rd', 'p@ssw0rd', 'changeme', 'summer', 'winter', 'spring', 'autumn', 'london', 'england'];
-  var WORDS = ['kettle', 'orbit', 'marmalade', 'tulip', 'gravel', 'anchor', 'violin', 'pebble', 'lantern', 'walrus', 'copper', 'meadow', 'biscuit', 'canyon', 'saddle', 'puffin', 'oyster', 'thimble', 'glacier', 'parsnip', 'harbour', 'comet', 'velvet', 'tractor'];
-
-  function grade(pw) {
-    var low = pw.toLowerCase();
-    var bare = low.replace(/[^a-z]/g, '');
-    var words = pw.replace(/([a-z])([A-Z])/g, '$1 $2').match(/[A-Za-z]{3,}/g) || [];
-    var c = {
-      len: pw.length >= 15,
-      common: pw.length > 0 && COMMON.indexOf(low) < 0 && COMMON.indexOf(bare) < 0 && !COMMON.some(function (w) { return w.length > 5 && low.indexOf(w) === 0; }),
-      pattern: pw.length > 0 && !/^[A-Za-z]+[0-9]{1,4}[^A-Za-z0-9]{0,3}$/.test(pw) && !/^(.)\1+$/.test(pw),
-      words: words.length >= 3,
-      mix: /[A-Z]/.test(pw) && /[0-9]/.test(pw) && /[^A-Za-z0-9\s]/.test(pw)
-    };
-    if (c.words) c.pattern = true;
-    var pool = (/[a-z]/.test(pw) ? 26 : 0) + (/[A-Z]/.test(pw) ? 26 : 0) + (/[0-9]/.test(pw) ? 10 : 0) + (/[^A-Za-z0-9]/.test(pw) ? 20 : 0);
-    var bits = pw.length * Math.log2(Math.max(pool, 1));
-    if (c.words) bits = Math.max(bits, words.length * 11 + 10);
-    if (!c.common || !c.pattern) bits = Math.min(bits, 20);
-    var level = bits < 28 ? 0 : bits < 45 ? 1 : bits < 60 ? 2 : 3;
-    if (level > 1 && !c.len && !c.words) level = 1;
-    return { c: c, level: level };
-  }
-  var LEVELS = [
-    ['Very weak', 'A criminal\'s software would probably guess this in seconds.'],
-    ['Weak', 'Better, but this is the kind of pattern guessing tools try early.'],
-    ['Good', 'This would take a long time to guess. Make it a little longer to be safe.'],
-    ['Strong', 'Long and unpredictable. Now store it in a password manager and use it in one place only.']
-  ];
-  var TIPS = {
-    common: 'This is on the lists criminals try first. Avoid names of teams, seasons, places and pets.',
-    pattern: 'A word, then numbers, then a symbol is exactly what guessing tools try next. Biscuit2019! is weak for this reason.',
-    len: 'Length matters most. Aim for at least 15 characters.',
-    words: 'An easy way to get length: three random words joined up, like Kettle-Orbit-Marmalade47.',
-    mix: 'Most work systems ask for a capital letter, a number and a symbol. Capitals on each word, a hyphen between them and a number at the end covers all three.',
-    space: 'Some systems don\'t accept spaces. Join the words with a hyphen instead, like Kettle-Orbit-Marmalade47.'
-  };
-
-  function initPassword(root) {
-    var input = root.querySelector('#pw');
-    var fill = root.querySelector('[data-pw-fill]');
-    var lvl = root.querySelector('[data-pw-level]');
-    var tip = root.querySelector('[data-pw-tip]');
-    function update() {
-      var pw = input.value;
-      if (!pw) { fill.style.width = '0'; fill.className = ''; lvl.textContent = 'Start typing to see the result.'; tip.textContent = ''; root.querySelectorAll('[data-check]').forEach(function (li) { li.className = ''; }); return; }
-      var g = grade(pw);
-      fill.style.width = (25 + g.level * 25) + '%';
-      fill.className = 'l' + g.level;
-      lvl.innerHTML = '<b>' + LEVELS[g.level][0] + ':</b> ' + LEVELS[g.level][1];
-      root.querySelectorAll('[data-check]').forEach(function (li) { li.className = g.c[li.dataset.check] ? 'ok' : 'no'; });
-      var miss = ['common', 'pattern', 'len', 'words', 'mix'].filter(function (k) { return !g.c[k]; })[0];
-      if (!miss && /\s/.test(pw)) miss = 'space';
-      tip.textContent = miss ? TIPS[miss] : 'Nice. One more thing: never reuse it on another site.';
-    }
-    input.addEventListener('input', update);
-    root.querySelector('[data-pw-idea]').addEventListener('click', function () {
-      var w = WORDS.slice().sort(function () { return Math.random() - 0.5; }).slice(0, 3).map(function (x) { return x[0].toUpperCase() + x.slice(1); });
-      input.value = w.join('-') + (10 + Math.floor(Math.random() * 90));
-      update();
-      input.focus();
     });
-  }
-
-  var PAIRS = [
-    ['P@ssw0rd!', 'Kettle-Orbit-Marmalade7', 1, 'Swapping letters for symbols (a to @, o to 0) is one of the first tricks guessing tools try. Three random words are longer and far harder to guess, and still have a capital, a number and a symbol.'],
-    ['Liverpool1892!', 'Tulip-Gravel-Anchor-Sky4', 1, 'A football club and a year someone could find out about you are guessed quickly. Four random words win easily.'],
-    ['Biscuit2019! (the one you just guessed)', 'Walrus-Copper-Meadow82', 1, 'Pets, children, birthdays and years appear on social media, as you just saw. Random words are not about you, so they can\'t be looked up.']
-  ];
-  function initPwQuiz(root) {
+    // 3. Marcus: answer the security questions
+    steps.push(function (body, answered) {
+      body.innerHTML = '<p class="st-q">Investigation 2: reset Marcus\'s password</p><p>Marcus has a strong password. But his account lets anyone reset it by answering three security questions. Can you get in?</p><div class="gp-wrap no-gloss">' + profile(MARCUS) +
+        '<div class="gp-login"><div class="gp-screen"><p class="gp-sys">Forgotten your password?</p><p class="gp-user">marcus.bell@your-business.example</p>' +
+        SECQ.map(function (s, k) {
+          return '<div class="sq" data-k="' + k + '"><label for="sq' + k + '">' + esc(s.q) + '</label><div class="gp-row"><input id="sq' + k + '" type="text" autocomplete="off" spellcheck="false" maxlength="40"><button class="btn ghost" type="button" data-sq-try>Check</button></div><p class="sq-fb" aria-live="polite"></p></div>';
+        }).join('') + '</div><div class="gp-fb" aria-live="polite" data-sq-done></div></div></div>';
+      var solved = 0, helped = false;
+      body.querySelectorAll('.sq').forEach(function (row) {
+        var k = Number(row.dataset.k), s = SECQ[k], input = row.querySelector('input'), b = row.querySelector('[data-sq-try]'), out = row.querySelector('.sq-fb'), miss = 0;
+        function check() {
+          var n = input.value.toLowerCase().replace(/[^a-z]/g, '');
+          if (!n) return;
+          if (s.ok.indexOf(n) >= 0) {
+            input.disabled = true; b.disabled = true; row.classList.add('ok');
+            out.innerHTML = '<b>Correct.</b>';
+            if (++solved === SECQ.length) finish();
+          } else {
+            out.innerHTML = '<b>Not quite.</b> ' + esc(s.hints[Math.min(miss, s.hints.length - 1)]);
+            if (miss >= 1) helped = true;
+            miss++;
+          }
+        }
+        b.addEventListener('click', check);
+        input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); check(); } });
+      });
+      function finish() {
+        body.querySelector('.gp-screen').classList.add('open');
+        var d = body.querySelector('[data-sq-done]');
+        d.className = 'gp-fb ok';
+        d.innerHTML = '<p><b>Password reset. You\'re in Marcus\'s account.</b></p><p>His strong password didn\'t matter: the answers to his security questions were public. Treat them like passwords. Use made-up answers and keep them in a password manager.</p>';
+        answered(!helped, 'Start the test');
+      }
+    });
+    // 4. Test: which is the most secure?
+    TEST.forEach(function (t, k) {
+      steps.push(function (body, answered) {
+        body.innerHTML = '<p class="st-q">Test ' + (k + 1) + ' of ' + TEST.length + ': ' + esc(t.q || 'Which is the most secure password?') + '</p>';
+        var opts = t.o;
+        choices(body, opts, t.a, function () { return '<p>' + esc(t.why) + '</p>'; }, function (ok) { answered(ok); });
+        if (!t.q) body.querySelector('.g-options').classList.add('pw-opts');
+      });
+    });
     stage(root, {
-      tag: 'Part 3 · Test', title: 'Which one is stronger?',
-      steps: PAIRS.map(function (p) {
-        return function (body, answered) {
-          body.innerHTML = '<p class="st-q">Which password would take a criminal longer to crack?</p>';
-          choices(body, [p[0], p[1]], p[2], function () { return '<p>' + esc(p[3]) + '</p>'; }, answered);
-        };
-      }),
-      result: function (r, n) { return r === n ? 'You know what a strong password looks like. Now make sure your real ones do too.' : 'Remember: length and randomness beat clever symbol swaps.'; }
+      tag: 'Simulation',
+      title: 'Think like a criminal',
+      steps: steps,
+      result: function (r, n) {
+        return '<p>' + (r === n ? 'Perfect. You think like a criminal, so you can stay ahead of one.' : 'Well done for getting through it. Here\'s what the safest answers had in common.') + '</p>' +
+          '<ul class="st-why"><li><b>Long and random.</b> Three or more random words, joined with hyphens and a number, like Lantern-Pebble-Violin8.</li><li><b>Nothing about you.</b> No pets, children, teams, towns or years. Jade and Marcus showed how easy those are to find.</li><li><b>One per account.</b> A password manager remembers them, including made-up answers to security questions.</li><li><b>A second lock.</b> Turn on 2-step verification so a guessed password isn\'t enough.</li></ul>';
+      }
     });
   }
 
@@ -340,6 +327,6 @@
     });
   }
 
-  var map = { guess: initGuess, password: initPassword, 'pw-quiz': initPwQuiz, attachment: initAttachment, apps: initApps };
+  var map = { passwords: initPasswords, attachment: initAttachment, apps: initApps };
   document.querySelectorAll('[data-lab]').forEach(function (el) { var f = map[el.dataset.lab]; if (f) f(el); });
 })();

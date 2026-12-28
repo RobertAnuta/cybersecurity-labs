@@ -54,8 +54,8 @@
   </section>
   <section class="band ln-band">
     <div class="wrap ln-wrap">
-      <div class="ln" data-pass="4">
-        <div class="ln-top"><div class="ln-meter"><i class="ln-fill"></i></div><p class="ln-count">10 steps</p></div>
+      <div class="ln" data-pass="4" data-module="03">
+        <div class="ln-top"><span class="st-tag">Module 03</span><p class="ln-count">11 steps</p><p class="ln-score" aria-live="polite" hidden></p><div class="ln-meter"><i class="ln-fill"></i></div></div>
         <section class="ln-step" aria-labelledby="hook-h"><p class="ln-kind">Start here</p><h2 id="hook-h" tabindex="-1">What would you do?</h2>
       <div class="sc sc-chat"><div class="chat"><p class="chat-head"><b>Ellie (Sales)</b><span>Teams message</span></p>
  <p class="bubble">Hiya! My account's locked and I've got to get the Carter order out in 10 mins 😩 Can I just borrow your login? I'll log straight out after, promise.</p></div>
@@ -86,6 +86,10 @@
       <p class="ln-q">Is this safe to do?</p>
       <div class="ln-choice g-options" data-correct="1" role="group" aria-label="Your answer"><button type="button" class="btn ghost" data-opt="0">No: never trust security prompts.</button><button type="button" class="btn ghost" data-opt="1">Yes: you started it, in the real app. Passkeys are one of the safest ways to sign in.</button></div>
       <div class="ln-fb" tabindex="-1" role="status"><p class="ln-verdict verdict">The best answer: Yes: you started it, in the real app. Passkeys are one of the safest ways to sign in.</p><p>The same habit that protects you also tells you when something is fine: you started it, through a route you already trust.</p><ol class="clues"><li><b>You opened it yourself</b>, not from a message.</li><li><b>Inside the real app.</b> No link, no caller, no pressure.</li><li><b>Passkeys cannot be phished</b> because there is nothing to type into a fake page.</li></ol></div>
+    </section><section class="ln-step lab-step" aria-labelledby="lab-h"><p class="ln-kind">Hands-on simulation</p><h2 id="lab-h" tabindex="-1">How passwords get guessed</h2>
+      <p>Read how criminals guess passwords, then think like one: investigate two made-up people from their public posts, and finish with a short test. Nothing you type or click is saved or sent.</p>
+      <div data-lab="passwords"></div>
+      <noscript><p>This simulation needs JavaScript. You can carry on with the next step.</p></noscript>
     </section><section class="ln-step" aria-labelledby="r-h"><p class="ln-kind">Recap</p><h2 id="r-h" tabindex="-1">Your S.A.F.E. move for this topic</h2>
       <div class="method method-2"><div><strong><b>S</b>top</strong><p>Never approve a sign-in, or share a code, that you did not start.</p></div><div><strong><b>A</b>sk</strong><p>Am I signing in right now? Is this my own account?</p></div><div><strong><b>F</b>ind out</strong><p>Contact IT or your manager on a known number or channel.</p></div><div><strong><b>E</b>xpose it</strong><p>Report it and change the password straight away.</p></div></div>
       <div class="tech"><p class="g-h">For IT and technical staff</p><p>Give everyone individual accounts, use least privilege for admin rights, turn on number matching or phishing-resistant MFA (multi-factor authentication), alert on repeated push requests, and write down how help desk resets are verified.</p></div>
@@ -133,6 +137,6 @@
   </div>
 </footer>
 <script src="../../assets/common.js" defer></script>
-<script src="../../assets/learn.js" defer></script>
+<script src="../../assets/lab.js" defer></script><script src="../../assets/learn.js" defer></script>
 </body>
 </html>

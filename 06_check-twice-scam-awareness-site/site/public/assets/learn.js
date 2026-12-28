@@ -1,8 +1,29 @@
 // Check Twice Learn modules: one step at a time, scenarios, a short check and a printable certificate.
 // Without JavaScript every step is simply shown in order. Nothing is stored or sent.
+// Learn overview: show which modules were completed in this browser (kept only on this device).
+const LN_KEY = 'ct-learn-done';
+const lnDone = () => { try { return JSON.parse(localStorage.getItem(LN_KEY) || '[]'); } catch (e) { return []; } };
+(() => {
+  const cards = document.querySelectorAll('.ln-card[data-module]');
+  if (!cards.length) return;
+  const done = lnDone();
+  cards.forEach((c) => {
+    if (done.includes(c.dataset.module)) { c.classList.add('is-done'); c.querySelector('.ln-done').hidden = false; }
+  });
+  const box = document.querySelector('[data-ln-progress]');
+  if (box && done.length) {
+    box.hidden = false;
+    box.querySelector('[data-ln-done]').textContent = String(done.length);
+    box.querySelector('.ln-fill').style.setProperty('--p', String(done.length / cards.length));
+  }
+})();
+
 (() => {
   const root = document.querySelector('.ln');
   if (!root) return;
+  const scoreOut = root.querySelector('.ln-score');
+  let stopped = 0;
+  const addScore = () => { stopped += 1; scoreOut.hidden = false; scoreOut.textContent = `Scams stopped: ${stopped}`; scoreOut.classList.remove('pop'); void scoreOut.offsetWidth; scoreOut.classList.add('pop'); };
   const steps = [...root.querySelectorAll('.ln-step')];
   const prev = root.querySelector('.ln-prev');
   const next = root.querySelector('.ln-next');
@@ -40,7 +61,8 @@
 
   root.classList.add('js');
 
-  const needsAnswer = (s) => s.querySelector('.ln-choice') && !s.querySelector('.ln-choice.answered');
+  const needsAnswer = (s) => (s.querySelector('.ln-choice') && !s.querySelector('.ln-choice.answered')) || (s.querySelector('[data-lab]') && !s.querySelector('[data-lab].lab-done'));
+  root.addEventListener('lab:done', (e) => { if (!e.target._counted) { e.target._counted = true; addScore(); } updateNext(); });
   const isQuiz = (s) => s.classList.contains('quiz-step');
   const isCert = (s) => s.classList.contains('cert-step');
 
@@ -57,6 +79,7 @@
       next.textContent = 'Get my certificate';
       next.disabled = !passed;
     } else {
+      if (!readyAt.has(at) && s.querySelector('[data-lab]')) readyAt.set(at, 0);
       if (!readyAt.has(at)) {
         const secs = waitFor(s);
         readyAt.set(at, secs >= 3 ? Date.now() + secs * 1000 : 0);
@@ -71,6 +94,9 @@
       updateNext();
     }
     root.classList.toggle('on-cert', isCert(s));
+    if (isCert(s) && passed) {
+      try { const d = lnDone(); if (!d.includes(root.dataset.module)) { d.push(root.dataset.module); localStorage.setItem(LN_KEY, JSON.stringify(d)); } } catch (e) { /* storage blocked: nothing to remember */ }
+    }
     if (focus) {
       s.querySelector('h2')?.focus();
       root.scrollIntoView({ block: 'start', behavior: 'smooth' });
@@ -104,6 +130,7 @@
       const pick = btn.dataset.opt;
       const right = pick === box.dataset.correct;
       box.classList.add('answered');
+      if (right) addScore();
       box.querySelectorAll('[data-opt]').forEach((b) => {
         b.disabled = true;
         b.classList.toggle('is-right', b.dataset.opt === box.dataset.correct);
