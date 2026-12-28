@@ -5,7 +5,7 @@ import pathlib, re
 ROOT = pathlib.Path('/home/claude/human-circuit-site/public')
 NAV = re.compile(r'<nav class="topnav"[^>]*>.*?</nav>', re.S)
 LINK = re.compile(r'<a href="([^"]*?)((?:report|learn|library|articles|toolkit|contact)/)"( aria-current="page")?[^>]*>')
-LABELS = {'learn/': 'Training', 'library/': 'Scam Library', 'articles/': 'Articles', 'toolkit/': 'Free toolkit', 'contact/': 'Feedback'}
+LABELS = {'learn/': 'Training', 'library/': 'Common scams', 'articles/': 'Articles', 'toolkit/': 'Free toolkit', 'contact/': 'Feedback'}
 
 def build(m):
     found = {}
@@ -28,7 +28,7 @@ FOOT = re.compile(r'<nav class="footnav" aria-label="Footer">(.*?)</nav>', re.S)
 def foot(m):
     up = re.search(r'href="([^"]*?)report/"', m.group(1))
     up = up.group(1) if up else ''
-    links = [('report/', 'Report'), ('learn/', 'Training'), ('verify/', 'Check a certificate'), ('library/', 'Library'), ('toolkit/', 'Free toolkit'), ('contact/', 'Feedback'), ('about/', 'About'), ('privacy/', 'Privacy')]
+    links = [('report/', 'Report'), ('learn/', 'Training'), ('verify/', 'Check a certificate'), ('library/', 'Common scams'), ('toolkit/', 'Free toolkit'), ('contact/', 'Feedback'), ('about/', 'About'), ('privacy/', 'Privacy')]
     return '<nav class="footnav" aria-label="Footer">' + ''.join(f'<a href="{up}{h}">{t}</a>' for h, t in links) + '</nav>'
 
 n = 0

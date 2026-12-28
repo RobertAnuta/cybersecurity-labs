@@ -23,7 +23,7 @@ def crumbs(url, title):
     parts = url[len(SITE):].strip('/').split('/')
     if parts == ['']:
         return None
-    names = {'articles': 'Articles', 'report': 'Report', 'learn': 'Training', 'library': 'Scam Library', 'toolkit': 'Free toolkit', 'contact': 'Feedback', 'for-business': 'For business owners', 'verify': 'Verify a certificate', 'lab': 'Practice Lab'}
+    names = {'articles': 'Articles', 'report': 'Report', 'learn': 'Training', 'library': 'Common scams', 'toolkit': 'Free toolkit', 'contact': 'Feedback', 'for-business': 'For business owners', 'verify': 'Verify a certificate', 'lab': 'Practice Lab'}
     items = [{'@type': 'ListItem', 'position': 1, 'name': 'Home', 'item': SITE + '/'}]
     for i, p in enumerate(parts, 2):
         u = SITE + '/' + '/'.join(parts[:i - 1]) + '/'

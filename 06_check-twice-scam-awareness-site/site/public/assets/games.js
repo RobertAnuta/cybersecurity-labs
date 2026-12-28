@@ -328,7 +328,7 @@
           <details class="g-more g-real"><summary class="g-h">${g.realTitle || 'What really happened'}</summary><p>${g.real}</p><p class="g-src">${g.sources.map(([t, u]) => `<a href="${u}" target="_blank" rel="noopener noreferrer">${t}</a>`).join(' · ')}</p></details>
           <details class="g-more g-ai"><summary class="g-h">The AI twist <span class="g-tag">${g.aiStatus === 'Documented' ? 'AI used in the real case' : 'Simulated: how AI could change it'}</span></summary><p>${g.ai}</p></details>
           <p class="g-owasp">${g.owasp}</p>
-          <p class="g-guide"><a href="${BASE}${g.guide}">Read the full guide in the Scam Library</a></p>
+          <p class="g-guide"><a href="${BASE}${g.guide}">Read the full guide in Common scams</a></p>
         </div>
       </article>`;
     dots.innerHTML = GAMES.map((x, i) => `<button type="button" class="g-dot${i === index ? ' on' : ''}${answers[x.id] ? ' done' : ''}" data-go="${i}" aria-label="Challenge ${i + 1}: ${attr(x.title)}${answers[x.id] ? ', answered' : ''}"${i === index ? ' aria-current="step"' : ''}></button>`).join('') + `<button type="button" class="g-dot end${index === GAMES.length ? ' on' : ''}" data-go="${GAMES.length}" aria-label="Your score"></button>`;

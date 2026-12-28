@@ -303,7 +303,7 @@ def page(rel, title, desc, body, current='library', extra_sources=(), scripts=()
   <nav class="topnav" aria-label="Main">
     {nav('report', 'report/', 'Report')}
     {nav('learn', 'learn/', 'Training')}
-    {nav('library', 'library/', 'Library')}
+    {nav('library', 'library/', 'Common scams')}
     {nav('articles', 'articles/', 'Articles') if ARTICLES_LIVE or current == 'articles' else ''}
     {nav('toolkit', 'toolkit/', 'Toolkit')}
     {nav('contact', 'contact/', 'Feedback')}
@@ -393,7 +393,7 @@ def guide_body(g, prev, nxt):
   <section class="band lib-hero-band">
     <div class="wrap lib-hero">
       <div>
-        <p class="crumb"><a href="../">Scam Library</a> <span aria-hidden="true">/</span> {g['short']}</p>
+        <p class="crumb"><a href="../">Common scams</a> <span aria-hidden="true">/</span> {g['short']}</p>
         <h1>{g['title']}</h1>
         <p class="lead">{g['lead']}</p>
         <div class="in-short"><p class="g-h">In short</p><p>{x['in_short']}</p></div>
@@ -458,7 +458,7 @@ def guide_body(g, prev, nxt):
   <nav class="band lib-pager" aria-label="More guides">
     <div class="wrap pager">
       <a href="../{prev['slug']}/"><small>Previous</small><b>{prev['short']}</b></a>
-      <a href="../"><small>All guides</small><b>Scam Library</b></a>
+      <a href="../"><small>All guides</small><b>Common scams</b></a>
       <a href="../{nxt['slug']}/"><small>Next</small><b>{nxt['short']}</b></a>
     </div>
   </nav>
@@ -474,7 +474,7 @@ def index_body():
     return f'''<main id="content">
   <section class="band">
     <div class="wrap">
-      <p class="eyebrow">Scam Library</p>
+      <p class="eyebrow">Common scams</p>
       <h1>Know the trick before it lands.</h1>
       <p class="lead lib-lead">Six scams that hit UK small businesses, in plain English: how they work, the red flags, the S.A.F.E. move that stops them, and what to do if it already happened. Every guide is based on real cases.</p>
       <div class="lib-grid">{cards}</div>
@@ -500,7 +500,7 @@ def index_body():
 def main():
     lib = ROOT / 'library'
     lib.mkdir(exist_ok=True)
-    (lib / 'index.html').write_text(page(1, 'Scam Library: the scams that hit UK small businesses',
+    (lib / 'index.html').write_text(page(1, 'Common scams that hit UK small businesses',
         'Six common scams against UK small businesses explained in plain English: how they work, the red flags and what to do. Free, based on real cases.', index_body()))
     n = len(GUIDES)
     for i, g in enumerate(GUIDES):

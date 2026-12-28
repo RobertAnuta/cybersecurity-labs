@@ -203,7 +203,7 @@ def tracker_body():
       <ul class="tk-ideas">
         <li><b>S.A.F.E. card briefing</b><span>Walk through the card and who to tell.</span></li>
         <li><b>Are you unhookable?</b><span>Play the 8 challenges together and discuss.</span></li>
-        <li><b>One Scam Library guide</b><span>Pick the one that fits the role, such as changed bank details for accounts.</span></li>
+        <li><b>One Common scams guide</b><span>Pick the one that fits the role, such as changed bank details for accounts.</span></li>
         <li><b>A real near miss</b><span>Share a suspicious message someone spotted and thank them.</span></li>
       </ul>
     </div>
@@ -261,7 +261,7 @@ def drill_body():
       <p class="eyebrow">Back: the answer</p>
       <h2 class="pp-title">What good looks like</h2>
       <ol class="pp-steps"><li><b>Stop.</b> Don't pay and don't change the saved bank details yet.</li><li><b>Ask.</b> Call the supplier on the number you already had before this email, never the one in it.</li><li><b>Find out.</b> If nobody can confirm it today, the payment waits. A late payment can be fixed. Money sent to a scammer usually can't.</li><li><b>Expose it.</b> If it was fake, tell the real supplier and report the email to report@phishing.gov.uk.</li></ol>
-      <p class="tr-foot">Print double-sided, flipping on the long edge. Use a different scenario from the Scam Library each week.</p>
+      <p class="tr-foot">Print double-sided, flipping on the long edge. Use a different scenario from Common scams each week.</p>
     </article>'''
     return sheet('Friday five-minute drill',
                  'One scenario, read aloud at shift handover or the end of the week. No phones, no scores, no names written down. Just five minutes of practice before a real one arrives.', inner, back)
