@@ -44,6 +44,19 @@ def concept_step(i, n, title, paras, points):
 FOCUS = {'01': 'Spot phishing and scams', '02': 'Prevent payment fraud', '03': 'Protect your accounts', '04': 'Protect devices and data', '05': 'Use AI safely', '06': 'Respond to an incident'}
 REVIEWED = '28 December 2026'
 
+# The training path: six modules in order, then the final check and its certificate.
+TRACK_LABELS = {'01': 'Phishing', '02': 'Payments', '03': 'Accounts', '04': 'Devices', '05': 'AI at work', '06': 'Incidents'}
+
+def track(current, up):
+    items = []
+    for m in MODULES:
+        cur = ' aria-current="step"' if m['num'] == current else ''
+        items.append(f'<li data-k="{m["num"]}"><a href="{up}{m["num"]}-{m["slug"]}/"{cur}><span class="tr-dot" aria-hidden="true">{m["num"]}</span><span class="tr-l">{TRACK_LABELS[m["num"]]}</span><span class="vh tr-state"></span></a></li>')
+    cur = ' aria-current="step"' if current == 'final' else ''
+    items.append(f'<li data-k="final"><a href="{up}final-check/"{cur}><span class="tr-dot" aria-hidden="true">&#10003;</span><span class="tr-l">Final check</span><span class="vh tr-state"></span></a></li>')
+    return f'<nav class="tr" aria-label="Your training path"><ol class="tr-track" data-track>{"".join(items)}</ol></nav>'
+
+
 # Hands-on simulations inside modules (public/assets/lab.js). The module's Next button stays locked until it is finished.
 LABS = {
     '01': ('apps', 'The app that wants everything', 'Some phishing never asks for your password. It asks you to click Allow. See what happens, then clean up a list of connected apps.'),
@@ -76,27 +89,17 @@ def module_page(m, idx):
         os_ = ''.join(f'<label><input type="radio" name="q{qi}" value="{oi}"><span>{o}</span></label>' for oi, o in enumerate(opts))
         qs.append(f'<fieldset class="ln-q" data-answer="{ans}"><legend><span>{qi}</span>{q}</legend>{os_}<p class="ln-why"><b>Answer: {html.escape(opts[ans])}.</b> {why}</p></fieldset>')
     steps.append(f'''<section class="ln-step quiz-step" aria-labelledby="q-h"><p class="ln-kind">Quick check</p><h2 id="q-h" tabindex="-1">5 questions, no time limit</h2>
-      <p>Get 4 or more right for your certificate. You can change your answers and check again as often as you like.</p>
+      <p>Get 4 or more right to complete the module. You can change your answers and check again as often as you like.</p>
       <form class="ln-quiz">{''.join(qs)}<button class="btn" type="submit">Check my answers</button><p class="ln-result" tabindex="-1" role="status"></p></form>
     </section>''')
-    steps.append(f'''<section class="ln-step cert-step" aria-labelledby="cert-h"><p class="ln-kind">Done</p><h2 id="cert-h" tabindex="-1">Module {m['num']} complete</h2>
-      <div class="cert-panel">
-        <label for="cert-name-in">Your name, for the certificate</label>
-        <input id="cert-name-in" type="text" maxlength="60" autocomplete="name" placeholder="Your name">
-        <p class="cert-note">Your name only appears on this page. It is not saved or sent anywhere.</p>
-        <div class="actions"><button class="btn" type="button" data-print>Print or save as PDF</button>{next_link(idx)}</div>
+    steps.append(f'''<section class="ln-step cert-step" aria-labelledby="cert-h"><p class="ln-kind">Module complete</p><h2 id="cert-h" tabindex="-1">Module {m['num']} done. Nice work.</h2>
+      <div class="ln-win">
+        <p class="ln-win-big" data-win-score></p>
+        <p data-win-progress>You are working through the Check Twice training: six modules, then a final check and a certificate.</p>
       </div>
-      <article class="cert" aria-label="Certificate preview">
-        <div class="cert-brand">{LOGO}<span>CHECK <span class="twice">TWICE</span></span></div>
-        <p class="cert-kicker">Certificate of completion</p>
-        <p class="cert-small">This is to confirm that</p>
-        <p class="cert-name">Your name</p>
-        <p class="cert-small">has completed the free learning module</p>
-        <p class="cert-module">Module {m['num']}: {m['title']}</p>
-        <div class="cert-safe"><span><b>S</b>top</span><span><b>A</b>sk</span><span><b>F</b>ind out</span><span><b>E</b>xpose it</span></div>
-        <p class="cert-date-line">Completed on <span class="cert-date">today</span> · content version {CONTENT_VERSION}</p>
-        <p class="cert-disclaimer">A record of completing a free awareness module from Check Twice, an independent project for UK small businesses. Not an accredited qualification.</p>
-      </article>
+      {track(m['num'], '../')}
+      <div class="actions">{next_link(idx)}</div>
+      <p class="fine">Your progress is kept only in this browser. Nothing is sent to us.</p>
     </section>''')
 
     goals = ''.join(f'<li>{g}</li>' for g in m['goals'])
@@ -104,6 +107,7 @@ def module_page(m, idx):
   <section class="band ln-head">
     <div class="wrap ln-wrap">
       <p class="crumb"><a href="../">Learn</a> <span aria-hidden="true">/</span> Module {m['num']}</p>
+      {track(m['num'], '../')}
       <p class="eyebrow">Module {m['num']} · about {m['mins']} minutes</p>
       <h1>{m['title']}</h1>
       <p class="ln-focus">{FOCUS[m['num']]}</p>
@@ -134,8 +138,8 @@ def module_page(m, idx):
 def next_link(idx):
     if idx + 1 < len(MODULES):
         n = MODULES[idx + 1]
-        return f'<a class="btn ghost" href="../{n["num"]}-{n["slug"]}/">Next: Module {n["num"]}</a>'
-    return '<a class="btn ghost" href="../../toolkit/">Open the Toolkit</a>'
+        return f'<a class="btn" href="../{n["num"]}-{n["slug"]}/">Continue: Module {n["num"]}, {n["title"]}</a>'
+    return '<a class="btn" href="../final-check/">Take the final check</a>'
 
 def index_page():
     cards = ''.join(f'''<a class="card ln-card" href="{m['num']}-{m['slug']}/" data-module="{m['num']}">
@@ -143,7 +147,7 @@ def index_page():
         <b>{m['title']}</b>
         <span class="ln-focus">{FOCUS[m['num']]}</span>
         <span>{m['tagline']}</span>
-        <span class="ln-mins">About {m['mins']} minutes · certificate{' · <b>hands-on simulation</b>' if m['num'] in LABS else ''}</span>
+        <span class="ln-mins">About {m['mins']} minutes{' · <b>hands-on simulation</b>' if m['num'] in LABS else ''}</span>
         <span class="ln-done" hidden>Completed</span>
         <span class="go">Start module {m['num']}</span>
       </a>''' for m in MODULES)
@@ -152,15 +156,23 @@ def index_page():
   <section class="band">
     <div class="wrap">
       <p class="eyebrow">Learn</p>
-      <h1>Six short modules. One safe habit.</h1>
-      <p class="lead lib-lead">Free, self-paced lessons for everyone at work, from reception to the director. Each one takes about 12 to 15 minutes, uses real situations, and ends with a quick check and a certificate you can print. No account, no tracking, nothing sent to us.</p>
-      <ul class="ln-facts"><li><b>{len(MODULES)} modules</b><span>about {total} minutes in total</span></li><li><b>Real scenarios</b><span>choose what you would do</span></li><li><b>Certificate</b><span>printed on your own device</span></li><li><b>For IT staff too</b><span>a technical note in every module</span></li></ul>
-      <div class="ln-progress" data-ln-progress hidden><p><b data-ln-done>0</b> of {len(MODULES)} modules completed in this browser</p><div class="ln-meter"><i class="ln-fill"></i></div></div>
+      <h1>Free scam awareness training, start to finish</h1>
+      <p class="lead lib-lead">Six short modules in order, from spotting phishing to what to do when something goes wrong, then a final check. Pass it and you get a certificate your employer can verify. For everyone at work, from reception to the director. No account, no tracking, nothing sent to us.</p>
+      <div class="tr-start card">
+        <div>
+          <p class="eyebrow" data-start-eyebrow>Your training</p>
+          <p class="tr-start-t" data-start-text>About {total} minutes in total. Do it in one go, or one module at a time: your place is kept in this browser.</p>
+        </div>
+        <a class="btn tr-go" href="{MODULES[0]['num']}-{MODULES[0]['slug']}/" data-start-training>Start your training</a>
+      </div>
+      {track(None, '')}
+      <ul class="ln-facts"><li><b>{len(MODULES)} modules</b><span>about 12 to 15 minutes each</span></li><li><b>Hands-on</b><span>real scenarios and simulations</span></li><li><b>Final check</b><span>10 questions, 80% to pass</span></li><li><b>Certificate</b><span>your employer can verify it</span></li></ul>
+      <h2 class="ln-sub">The modules</h2>
       <div class="ln-grid">{cards}</div>
       <div class="card final-cta">
         <div>
-          <p class="eyebrow">When you've done the modules</p>
-          <h2>Take the final check</h2>
+          <p class="eyebrow">Last step of the training</p>
+          <h2>Final check and certificate</h2>
           <p>10 questions, about 10 minutes. Pass with 80% and get a certificate your employer can check, and that you can add to LinkedIn.</p>
         </div>
         <a class="btn" href="final-check/">Take the final check</a>
@@ -176,13 +188,13 @@ def index_page():
       </div>
       <ol class="q3">
         <li><b>Start with Module 01</b><span>It teaches the S.A.F.E. habit used in every other module.</span></li>
-        <li><b>Pick by role next</b><span>Module 02 for anyone who pays or approves money.</span></li>
+        <li><b>Keep the order</b><span>Each module builds on the one before. Module 02 matters most for anyone who pays or approves money.</span></li>
         <li><b>Finish with Module 06</b><span>So everyone knows exactly what to do if something goes wrong.</span></li>
       </ol>
     </div>
   </section>
 </main>'''
-    return page(1, 'Learn: free cyber security awareness modules', 'Six free, self-paced cyber security awareness modules for UK small businesses, with real scenarios, a quick check and a printable certificate.', body, current='learn',
+    return page(1, 'Learn: free cyber security awareness modules', 'Free scam awareness training for UK small businesses: six short modules with real scenarios and simulations, then a final check and a certificate your employer can verify.', body, current='learn',
                 extra_sources=[('NCSC: Small organisations guide to cyber security', 'https://www.ncsc.gov.uk/collection/small-organisations-guide-to-cyber-security')], scripts=['learn.js'])
 
 def main():

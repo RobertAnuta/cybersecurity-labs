@@ -5,7 +5,7 @@ import pathlib, re
 ROOT = pathlib.Path('/home/claude/human-circuit-site/public')
 NAV = re.compile(r'<nav class="topnav"[^>]*>.*?</nav>', re.S)
 LINK = re.compile(r'<a href="([^"]*?)((?:report|learn|library|articles|toolkit|contact)/)"( aria-current="page")?[^>]*>')
-LABELS = {'learn/': 'Learn', 'library/': 'Scam Library', 'articles/': 'Articles', 'toolkit/': 'Toolkit', 'contact/': 'Feedback'}
+LABELS = {'learn/': 'Learn', 'library/': 'Scam Library', 'articles/': 'Articles', 'toolkit/': 'Free toolkit', 'contact/': 'Feedback'}
 
 def build(m):
     found = {}

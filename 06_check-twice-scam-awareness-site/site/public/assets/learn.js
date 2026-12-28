@@ -1,22 +1,49 @@
 // Check Twice Learn modules: one step at a time, scenarios, a short check and a printable certificate.
 // Without JavaScript every step is simply shown in order. Nothing is stored or sent.
-// Learn overview: show which modules were completed in this browser (kept only on this device).
+// Training path: six modules in order, then the final check. Progress is kept only in this browser.
 const LN_KEY = 'ct-learn-done';
 const lnDone = () => { try { return JSON.parse(localStorage.getItem(LN_KEY) || '[]'); } catch (e) { return []; } };
-(() => {
-  const cards = document.querySelectorAll('.ln-card[data-module]');
-  if (!cards.length) return;
+const finalPassed = () => { try { return Boolean((JSON.parse(localStorage.getItem('ct-final-check')) || {}).cert); } catch (e) { return false; } };
+const markTrack = () => {
   const done = lnDone();
-  cards.forEach((c) => {
-    if (done.includes(c.dataset.module)) { c.classList.add('is-done'); c.querySelector('.ln-done').hidden = false; }
+  const fin = finalPassed();
+  document.querySelectorAll('[data-track] li').forEach((li) => {
+    const ok = li.dataset.k === 'final' ? fin : done.includes(li.dataset.k);
+    li.classList.toggle('is-done', ok);
+    const st = li.querySelector('.tr-state');
+    if (st) st.textContent = ok ? ' (completed)' : '';
   });
-  const box = document.querySelector('[data-ln-progress]');
-  if (box && done.length) {
-    box.hidden = false;
-    box.querySelector('[data-ln-done]').textContent = String(done.length);
-    box.querySelector('.ln-fill').style.setProperty('--p', String(done.length / cards.length));
+  const cards = document.querySelectorAll('.ln-card[data-module]');
+  cards.forEach((c) => {
+    const ok = done.includes(c.dataset.module);
+    c.classList.toggle('is-done', ok);
+    const tag = c.querySelector('.ln-done');
+    if (tag) tag.hidden = !ok;
+  });
+  const go = document.querySelector('[data-start-training]');
+  if (go && cards.length) {
+    const next = [...cards].find((c) => !done.includes(c.dataset.module));
+    const text = document.querySelector('[data-start-text]');
+    const eyebrow = document.querySelector('[data-start-eyebrow]');
+    if (fin && !next) {
+      go.textContent = 'See your certificate';
+      go.href = 'final-check/';
+      eyebrow.textContent = 'Training complete';
+      text.textContent = 'You have finished all six modules and passed the final check. Well done.';
+    } else if (!next) {
+      go.textContent = 'Take the final check';
+      go.href = 'final-check/';
+      eyebrow.textContent = 'All six modules done';
+      text.textContent = 'One step left: 10 questions, 80% to pass, and your certificate.';
+    } else if (done.length) {
+      go.textContent = `Continue: Module ${next.dataset.module}`;
+      go.href = next.getAttribute('href');
+      eyebrow.textContent = `${done.length} of ${cards.length} modules done`;
+      text.textContent = 'Pick up where you left off.';
+    }
   }
-})();
+};
+markTrack();
 
 (() => {
   const root = document.querySelector('.ln');
@@ -76,7 +103,7 @@ const lnDone = () => { try { return JSON.parse(localStorage.getItem(LN_KEY) || '
     const last = at === steps.length - 1;
     next.hidden = last;
     if (isQuiz(s)) {
-      next.textContent = 'Get my certificate';
+      next.textContent = 'Finish the module';
       next.disabled = !passed;
     } else {
       if (!readyAt.has(at) && s.querySelector('[data-lab]')) readyAt.set(at, 0);
@@ -96,6 +123,12 @@ const lnDone = () => { try { return JSON.parse(localStorage.getItem(LN_KEY) || '
     root.classList.toggle('on-cert', isCert(s));
     if (isCert(s) && passed) {
       try { const d = lnDone(); if (!d.includes(root.dataset.module)) { d.push(root.dataset.module); localStorage.setItem(LN_KEY, JSON.stringify(d)); } } catch (e) { /* storage blocked: nothing to remember */ }
+      markTrack();
+      const n = lnDone().length;
+      const big = s.querySelector('[data-win-score]');
+      if (big) big.innerHTML = stopped ? `<b>${stopped}</b> scams stopped in this module` : '';
+      const prog = s.querySelector('[data-win-progress]');
+      if (prog) prog.textContent = n >= 6 ? 'All six modules done. One step left: the final check and your certificate.' : `${n} of 6 modules done. Keep going: the final check and your certificate come after Module 06.`;
     }
     if (focus) {
       s.querySelector('h2')?.focus();
@@ -180,7 +213,7 @@ const lnDone = () => { try { return JSON.parse(localStorage.getItem(LN_KEY) || '
       }
       passed = score >= passMark;
       result.textContent = passed
-        ? `${score} of ${qs.length}. Well done: your certificate is ready.`
+        ? `${score} of ${qs.length}. Well done: module complete.`
         : `${score} of ${qs.length}. You need ${passMark} to pass. Read the explanations, change your answers and check again.`;
       result.className = `ln-result ${passed ? 'good' : 'retry'}`;
       result.focus();

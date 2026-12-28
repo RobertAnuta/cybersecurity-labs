@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Builds the final check, certificate check and business owner pages from the privacy page's frame."""
-import pathlib, re
+import pathlib, re, sys
+sys.path.insert(0, '/home/claude')
+from gen_learn import track
 
 ROOT = pathlib.Path('/home/claude/human-circuit-site/public')
 SITEKEY = '0x4AAAAAAG6k0J5-763r3uI_'
@@ -38,7 +40,8 @@ def page(rel, title, desc, main, scripts):
 CHECK = f'''<main class="band" id="content">
   <div class="wrap fc" id="check" data-sitekey="{SITEKEY}">
     <section data-view="intro" aria-labelledby="h-check">
-      <p class="eyebrow">Learn · Final check</p>
+      {track('final', '../')}
+      <p class="eyebrow">Training · Final check</p>
       <h1 id="h-check">Scam awareness final check</h1>
       <p class="lead">10 questions, about 10 minutes. Pass with 80% or more and you get a certificate your employer can check, and that you can add to LinkedIn.</p>
       <ul class="fc-facts">
@@ -189,7 +192,7 @@ BUSINESS = '''<main class="band" id="content">
   </div>
 </main>'''
 
-page('learn/final-check', 'Scam awareness final check', 'Take the free Check Twice final check: 10 questions, 80% to pass, and a certificate you can add to LinkedIn. No name or email needed.', CHECK, ['check.js'])
+page('learn/final-check', 'Scam awareness final check', 'Take the free Check Twice final check: 10 questions, 80% to pass, and a certificate you can add to LinkedIn. No name or email needed.', CHECK, ['check.js', 'learn.js'])
 page('verify', 'Check a certificate', 'Confirm a Check Twice scam awareness certificate is genuine. Enter the code to see when it was passed and if it is still valid.', VERIFY, ['verify.js'])
 page('for-business', 'Scam awareness training for your team, with proof', 'Free scam awareness training for UK small businesses, with a final check and a certificate code you can record. No accounts and no staff data shared.', BUSINESS, [])
 
