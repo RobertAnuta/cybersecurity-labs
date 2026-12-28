@@ -172,7 +172,7 @@ def index_page():
       </div>
       {track(None, '')}
       <div class="tr-links"><a class="btn ghost" href="final-check/" data-final-link>Final check</a><a class="btn ghost" href="../verify/">Check a certificate</a></div>
-      <ul class="ln-facts"><li><b>{len(MODULES)} modules</b><span>about 10 minutes each</span></li><li><b>Hands-on</b><span>real scenarios and simulations</span></li><li><b>Final check</b><span>10 questions, 80% to pass</span></li><li><b>Certificate</b><span>your employer can verify it</span></li></ul>
+      <ul class="ln-facts"><li><b>{len(MODULES)} modules</b><span>about 12 minutes each</span></li><li><b>Hands-on</b><span>real scenarios and simulations</span></li><li><b>Final check</b><span>10 questions, 80% to pass</span></li><li><b>Certificate</b><span>your employer can verify it</span></li></ul>
       <h2 class="ln-sub">The modules</h2>
       <div class="ln-grid">{cards}</div>
       <div class="card final-cta">
