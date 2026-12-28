@@ -12,7 +12,7 @@
   const api = window.ctApi || ((path, opts) => fetch(path, opts).then((r) => r.json()));
 
   const $ = (sel) => root.querySelector(sel);
-  const views = ['intro', 'paper', 'result'].reduce((o, v) => ({ ...o, [v]: $(`[data-view="${v}"]`) }), {});
+  const views = ['locked', 'intro', 'paper', 'result'].reduce((o, v) => ({ ...o, [v]: $(`[data-view="${v}"]`) }), {});
   const show = (name) => {
     Object.entries(views).forEach(([k, el]) => { el.hidden = k !== name; });
     const h = views[name].querySelector('h2, h1');
@@ -333,5 +333,21 @@
     $('[data-result-line]').textContent = `You passed on ${fmtDate(state.cert.date)}.`;
     show('result');
   });
-  renderIntro();
+  // The final check opens once the six modules are done in this browser (or if you already hold a certificate).
+  const MODULES = [['01', 'trust-no-shortcut'], ['02', 'follow-the-money'], ['03', 'lock-the-front-door'], ['04', 'safe-devices-safe-data'], ['05', 'ai-at-work'], ['06', 'when-it-goes-wrong']];
+  let doneMods = [];
+  try { doneMods = JSON.parse(localStorage.getItem('ct-learn-done') || '[]'); } catch { doneMods = []; }
+  const nextMod = MODULES.find(([n]) => !doneMods.includes(n));
+  if (nextMod && !state.cert) {
+    const left = MODULES.filter(([n]) => !doneMods.includes(n)).length;
+    $('[data-locked-text]').textContent = left === 6
+      ? 'The questions cover all six training modules, so start with Module 01. It takes about an hour in total, and your place is kept in this browser.'
+      : `You have ${left} module${left === 1 ? '' : 's'} left. The questions cover all six, so finish those first.`;
+    const go = $('[data-locked-go]');
+    go.href = `../${nextMod[0]}-${nextMod[1]}/#training`;
+    go.textContent = left === 6 ? 'Start your training' : `Continue: Module ${nextMod[0]}`;
+    show('locked');
+  } else {
+    renderIntro();
+  }
 })();

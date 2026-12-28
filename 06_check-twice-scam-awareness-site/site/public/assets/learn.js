@@ -22,6 +22,11 @@ const markTrack = () => {
     const go = c.querySelector('[data-go-text]');
     if (go) go.textContent = `${ok ? 'Review' : 'Start'} module ${c.dataset.module}`;
   });
+  const allDone = done.length >= 6;
+  document.querySelectorAll('[data-final-link], .final-cta .btn').forEach((l) => {
+    l.classList.toggle('is-locked', !allDone && !fin);
+    if (l.matches('[data-final-link]')) l.textContent = allDone || fin ? 'Final check' : 'Final check (after the 6 modules)';
+  });
   const go = document.querySelector('[data-start-training]');
   if (go && cards.length) {
     const next = [...cards].find((c) => !done.includes(c.dataset.module));

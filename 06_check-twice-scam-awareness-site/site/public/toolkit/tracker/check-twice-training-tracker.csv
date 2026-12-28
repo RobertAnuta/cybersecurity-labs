@@ -1,3 +1,3 @@
-Name,Role,Topic or activity,Content version,Date completed,Certificate code,Next refresher due,Notes
-Example: Sam Patel,Accounts,Module 02 Follow the money,1.0,01/12/2026,,01/06/2027,Knows to call back on bank detail changes
-Example: Sam Patel,Accounts,Final check (passed),1.0,05/01/2027,CT-EXAMP-LE000-00000-00000-00000-0000,05/01/2028,Code checked at checktwice.co.uk/verify
+Name,Role,Topic or activity,Content version,Date completed,Certificate code,Certificate PDF (optional),Next refresher due,Notes
+Example: Sam Patel,Accounts,Module 02 Follow the money,1.0,01/12/2026,,,01/06/2027,Knows to call back on bank detail changes
+Example: Sam Patel,Accounts,Final check (passed),1.0,05/01/2027,CT-EXAMP-LE000-00000-00000-00000-0000,Shared drive > Training > Sam-Patel-certificate.pdf,05/01/2028,Code checked at checktwice.co.uk/verify

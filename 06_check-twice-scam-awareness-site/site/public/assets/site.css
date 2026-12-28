@@ -848,3 +848,10 @@ button.term:focus-visible{outline:3px solid var(--focus);outline-offset:2px;bord
 .sc-ai .chat{font-size:16px;line-height:1.45}.chat-msg.me p,.chat-msg.ai>div{font-size:16px}
 @media (max-width:520px){.chat-msg{max-width:92%}.sc-ai .chat{padding:10px}}
 .mailx.is-ntf .mail-head{background:#fff;padding:16px 16px 12px}
+/* Final check locked until the six modules are done */
+.fc-locked{text-align:center;padding:28px 20px;border:2px dashed rgba(56,189,248,.5);border-radius:18px;background:rgba(7,11,20,.5)}
+.fc-lock{display:inline-grid;place-items:center;width:64px;height:64px;border-radius:50%;background:rgba(56,189,248,.15);color:#7DD3FC;margin-bottom:8px}.fc-lock svg{width:32px;height:32px}
+.fc-locked p{max-width:52ch;margin:10px auto}.fc-locked .btn{margin:8px 0}
+.tr-links{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:0 0 20px}
+.btn.is-locked{opacity:.75}.btn.is-locked::before{content:"";display:inline-block;width:14px;height:14px;margin-right:8px;vertical-align:-2px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='5' y='11' width='14' height='10' rx='2' fill='none' stroke='%237DD3FC' stroke-width='2.4'/%3E%3Cpath d='M8 11V8a4 4 0 0 1 8 0v3' fill='none' stroke='%237DD3FC' stroke-width='2.4'/%3E%3C/svg%3E") center/contain no-repeat}
+.tk-pdf-note{max-width:70ch;padding:12px 16px;border-left:4px solid #38BDF8;background:rgba(56,189,248,.08);border-radius:0 10px 10px 0}

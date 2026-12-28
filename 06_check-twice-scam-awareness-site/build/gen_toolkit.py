@@ -31,7 +31,7 @@ def _old_icon(k):
 PRINT_BTN = '<button class="btn" type="button" data-print><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4v-7h16v7h-2"/><rect x="6" y="14" width="12" height="7"/></svg>Print</button>'
 
 def crumb(here):
-    return f'<p class="crumb"><a href="../">Toolkit</a> <span aria-hidden="true">/</span> {here}</p>'
+    return f'<p class="crumb"><a href="../">Free toolkit</a> <span aria-hidden="true">/</span> {here}</p>'
 
 # ---------- Toolkit home ----------
 def index_body():
@@ -180,8 +180,8 @@ def checklist_body():
 </main>'''
 
 # ---------- Tracker ----------
-COLS = ['Name', 'Role', 'Topic or activity', 'Content version', 'Date completed', 'Certificate code', 'Next refresher due', 'Notes']
-CSV = ','.join(COLS) + '\r\n' + 'Example: Sam Patel,Accounts,Module 02 Follow the money,1.0,01/12/2026,,01/06/2027,Knows to call back on bank detail changes\r\n' + 'Example: Sam Patel,Accounts,Final check (passed),1.0,05/01/2027,CT-EXAMP-LE000-00000-00000-00000-0000,05/01/2028,Code checked at checktwice.co.uk/verify\r\n'
+COLS = ['Name', 'Role', 'Topic or activity', 'Content version', 'Date completed', 'Certificate code', 'Certificate PDF (optional)', 'Next refresher due', 'Notes']
+CSV = ','.join(COLS) + '\r\n' + 'Example: Sam Patel,Accounts,Module 02 Follow the money,1.0,01/12/2026,,,01/06/2027,Knows to call back on bank detail changes\r\n' + 'Example: Sam Patel,Accounts,Final check (passed),1.0,05/01/2027,CT-EXAMP-LE000-00000-00000-00000-0000,Shared drive > Training > Sam-Patel-certificate.pdf,05/01/2028,Code checked at checktwice.co.uk/verify\r\n'
 
 def tracker_body():
     head = ''.join(f'<th scope="col">{c}</th>' for c in COLS)
@@ -192,6 +192,7 @@ def tracker_body():
       {crumb('Training tracker')}
       <h1>Training tracker</h1>
       <p class="lead lib-lead">A simple record of who has covered which topic and when the next refresher is due. Download it as a spreadsheet or print it. You keep it on your own systems: Check Twice never sees it.</p>
+      <p class="tk-pdf-note"><b>Keeping the certificate PDF?</b> A spreadsheet can't hold a file inside it, so save the PDF in your shared folder (for example OneDrive, Google Drive or SharePoint) and paste its link or location in the <b>Certificate PDF</b> column. In Excel or Google Sheets the link becomes clickable. The certificate code on its own is enough to check it at <a href="../../verify/">Check a certificate</a>.</p>
       <div class="actions"><a class="btn" href="check-twice-training-tracker.csv" download>Download spreadsheet (CSV)</a>{PRINT_BTN.replace('class="btn"', 'class="btn ghost"').replace('>Print<', '>Print blank tracker<')}</div>
     </div>
   </section>

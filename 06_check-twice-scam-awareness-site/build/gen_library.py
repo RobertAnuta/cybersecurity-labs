@@ -302,7 +302,7 @@ def page(rel, title, desc, body, current='library', extra_sources=(), scripts=()
   </a>
   <nav class="topnav" aria-label="Main">
     {nav('report', 'report/', 'Report')}
-    {nav('learn', 'learn/', 'Learn')}
+    {nav('learn', 'learn/', 'Training')}
     {nav('library', 'library/', 'Library')}
     {nav('articles', 'articles/', 'Articles') if ARTICLES_LIVE or current == 'articles' else ''}
     {nav('toolkit', 'toolkit/', 'Toolkit')}
@@ -388,7 +388,7 @@ def guide_body(g, prev, nxt):
     by = {gg['slug']: gg for gg in GUIDES}
     faq = ''.join(f'<details class="faq-item"><summary>{q}</summary><p>{a}</p></details>' for q, a in x['faq'])
     rel = ''.join(f'<a class="card rel-card" href="../{r}/"><small>Guide</small><b>{by[r]["short"]}</b></a>' for r in x['related'])
-    rel += f'<a class="card rel-card" href="../../learn/{x["module"][0]}/"><small>Learn</small><b>{x["module"][1]}</b></a>'
+    rel += f'<a class="card rel-card" href="../../learn/{x["module"][0]}/"><small>Training</small><b>{x["module"][1]}</b></a>'
     return f'''<main id="content">
   <section class="band lib-hero-band">
     <div class="wrap lib-hero">

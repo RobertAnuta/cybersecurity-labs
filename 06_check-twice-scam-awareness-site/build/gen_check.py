@@ -39,6 +39,16 @@ def page(rel, title, desc, main, scripts):
 
 CHECK = f'''<main class="band" id="content">
   <div class="wrap fc" id="check" data-sitekey="{SITEKEY}">
+    <section data-view="locked" hidden aria-labelledby="h-locked">
+      <div class="fc-locked">
+        <span class="fc-lock" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
+        <h2 id="h-locked">The final check opens after the six modules</h2>
+        <p data-locked-text>The questions cover all six training modules, so finish those first. Your progress is kept in this browser.</p>
+        <a class="btn" href="../" data-locked-go>Continue your training</a>
+        <p class="fine">Using a different device or browser from the one you trained on? Your progress stays in the browser where you did the modules, so finish there.</p>
+      </div>
+    </section>
+
     <section data-view="intro" aria-labelledby="h-check">
       {track('final', '../')}
       <p class="eyebrow">Training · Final check</p>
@@ -49,7 +59,7 @@ CHECK = f'''<main class="band" id="content">
         <li><b>2 attempts</b><span>If you don't pass, you'll see which topics to look at again.</span></li>
         <li><b>No name, no email</b><span>Your answers are marked and then forgotten. Nothing is stored.</span></li>
       </ul>
-      <p>The questions cover all six <a href="../">Learn modules</a>. If you haven't done them yet, start there.</p>
+      <p>The questions cover all six <a href="../">training modules</a>. If you haven't done them yet, start there.</p>
       <div class="actions">
         <button class="btn" type="button" data-start>Start the check</button>
       </div>
@@ -210,7 +220,7 @@ GAME = f'''<main id="content">
     <div class="wrap prose">
       <h2 id="h-team-game">Play it as a team</h2>
       <p>Put it on a big screen in a team meeting and vote on each answer before you reveal it. It takes about 10 minutes and starts the right conversations: who would you call, and what would you check?</p>
-      <p>Then work through the <a href="../learn/">six Learn modules</a> and take the <a href="../learn/final-check/">final check</a>.</p>
+      <p>Then work through the <a href="../learn/">six training modules</a> and take the <a href="../learn/final-check/">final check</a>.</p>
     </div>
   </section>
 </main>

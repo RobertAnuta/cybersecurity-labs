@@ -111,7 +111,7 @@ def module_page(m, idx):
     body = f'''<main id="content">
   <section class="band ln-head">
     <div class="wrap ln-wrap">
-      <p class="crumb"><a href="../">Learn</a> <span aria-hidden="true">/</span> Module {m['num']}</p>
+      <p class="crumb"><a href="../">Training</a> <span aria-hidden="true">/</span> Module {m['num']}</p>
       <p class="eyebrow">Module {m['num']} · about {m['mins']} minutes</p>
       <h1>{m['title']}</h1>
       <p class="ln-focus">{FOCUS[m['num']]}</p>
@@ -160,7 +160,7 @@ def index_page():
     body = f'''<main id="content">
   <section class="band">
     <div class="wrap">
-      <p class="eyebrow">Learn</p>
+      <p class="eyebrow">Training</p>
       <h1>Free scam awareness training, start to finish</h1>
       <p class="lead lib-lead">Six short modules in order, from spotting phishing to what to do when something goes wrong, then a final check. Pass it and you get a certificate your employer can verify. For everyone at work, from reception to the director. No account, no tracking, nothing sent to us.</p>
       <div class="tr-start card">
@@ -171,8 +171,8 @@ def index_page():
         <a class="btn tr-go" href="{MODULES[0]['num']}-{MODULES[0]['slug']}/#training" data-start-training>Start your training</a>
       </div>
       {track(None, '')}
-      <p class="tr-links"><a href="final-check/">Take the final check</a> <span aria-hidden="true">·</span> <a href="../verify/">Check a certificate</a></p>
-      <ul class="ln-facts"><li><b>{len(MODULES)} modules</b><span>about 12 to 15 minutes each</span></li><li><b>Hands-on</b><span>real scenarios and simulations</span></li><li><b>Final check</b><span>10 questions, 80% to pass</span></li><li><b>Certificate</b><span>your employer can verify it</span></li></ul>
+      <div class="tr-links"><a class="btn ghost" href="final-check/" data-final-link>Final check</a><a class="btn ghost" href="../verify/">Check a certificate</a></div>
+      <ul class="ln-facts"><li><b>{len(MODULES)} modules</b><span>about 10 minutes each</span></li><li><b>Hands-on</b><span>real scenarios and simulations</span></li><li><b>Final check</b><span>10 questions, 80% to pass</span></li><li><b>Certificate</b><span>your employer can verify it</span></li></ul>
       <h2 class="ln-sub">The modules</h2>
       <div class="ln-grid">{cards}</div>
       <div class="card final-cta">
@@ -200,7 +200,7 @@ def index_page():
     </div>
   </section>
 </main>'''
-    return page(1, 'Learn: free cyber security awareness modules', 'Free scam awareness training for UK small businesses: six short modules with real scenarios and simulations, then a final check and a certificate your employer can verify.', body, current='learn',
+    return page(1, 'Free scam awareness training for UK small businesses', 'Free scam awareness training for UK small businesses: six short modules with real scenarios and simulations, then a final check and a certificate your employer can verify.', body, current='learn',
                 extra_sources=[('NCSC: Small organisations guide to cyber security', 'https://www.ncsc.gov.uk/collection/small-organisations-guide-to-cyber-security')], scripts=['learn.js'])
 
 def main():
