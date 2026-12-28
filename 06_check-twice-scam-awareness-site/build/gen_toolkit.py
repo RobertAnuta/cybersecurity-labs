@@ -176,8 +176,8 @@ def checklist_body():
 </main>'''
 
 # ---------- Tracker ----------
-COLS = ['Name', 'Role', 'Topic or activity', 'Content version', 'Date completed', 'Next refresher due', 'Notes']
-CSV = ','.join(COLS) + '\r\n' + 'Example: Sam Patel,Accounts,Module 02 Follow the money,1.0,01/12/2026,01/06/2027,Knows to call back on bank detail changes\r\n'
+COLS = ['Name', 'Role', 'Topic or activity', 'Content version', 'Date completed', 'Certificate code', 'Next refresher due', 'Notes']
+CSV = ','.join(COLS) + '\r\n' + 'Example: Sam Patel,Accounts,Module 02 Follow the money,1.0,01/12/2026,,01/06/2027,Knows to call back on bank detail changes\r\n' + 'Example: Sam Patel,Accounts,Final check (passed),1.0,05/01/2027,CT-EXAMP-LE000-00000-00000-00000-0000,05/01/2028,Code checked at checktwice.co.uk/verify\r\n'
 
 def tracker_body():
     head = ''.join(f'<th scope="col">{c}</th>' for c in COLS)

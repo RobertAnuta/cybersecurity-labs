@@ -135,6 +135,14 @@ def index_page():
       <p class="lead lib-lead">Free, self-paced lessons for everyone at work, from reception to the director. Each one takes about 12 to 15 minutes, uses real situations, and ends with a quick check and a certificate you can print. No account, no tracking, nothing sent to us.</p>
       <ul class="ln-facts"><li><b>{len(MODULES)} modules</b><span>about {total} minutes in total</span></li><li><b>Real scenarios</b><span>choose what you would do</span></li><li><b>Certificate</b><span>printed on your own device</span></li><li><b>For IT staff too</b><span>a technical note in every module</span></li></ul>
       <div class="ln-grid">{cards}</div>
+      <div class="card final-cta">
+        <div>
+          <p class="eyebrow">When you've done the modules</p>
+          <h2>Take the final check</h2>
+          <p>10 questions, about 10 minutes. Pass with 80% and get a certificate your employer can check, and that you can add to LinkedIn.</p>
+        </div>
+        <a class="btn" href="final-check/">Take the final check</a>
+      </div>
     </div>
   </section>
   <section class="band calm" aria-labelledby="h-team">

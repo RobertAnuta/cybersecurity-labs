@@ -1,0 +1,13 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /06_check-twice-scam-awareness-site/site
+    schedule:
+      interval: weekly
+    groups:
+      check-twice-dev:
+        patterns: ["*"]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly

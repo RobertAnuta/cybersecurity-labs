@@ -1,13 +1,21 @@
 // Check Twice Worker
-// Serves the static site from /public and handles one endpoint: POST /api/contact.
-// This is the anonymous "Spotted a mistake?" box. It asks for no name or email address.
+// Serves the static site from /public and handles four endpoints:
+//   POST /api/contact      the anonymous "Spotted a mistake?" box
+//   GET  /api/check/start  a new final-check paper (10 questions, no answers)
+//   POST /api/check/submit grades a paper and, on a pass, issues a signed certificate code
+//   GET  /api/verify       checks a certificate code
+// Only the mistake box stores anything. The final check and certificates store nothing.
+// The mistake box asks for no name or email address.
 // Messages are checked by Cloudflare Turnstile (bot check), validated, and stored in D1.
 // No IP address, user agent or cookie is stored. Old messages are deleted by a daily cron job.
+
+import { startPaper, readPaper, grade, issueCertificate, verifyCertificate } from './check.js';
 
 const PAGES = ['', '/report/', '/learn/', '/library/', '/toolkit/', '/privacy/'];
 const MESSAGE_MIN = 10;
 const MESSAGE_MAX = 1000;
 const BODY_MAX_BYTES = 16 * 1024;
+const CHECK_BODY_MAX_BYTES = 8 * 1024;
 const SITEVERIFY_URL = 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
 
 export default {
@@ -19,6 +27,20 @@ export default {
       }
       return handleContact(request, env);
     }
+    if (url.pathname === '/api/check/start') {
+      if (request.method !== 'GET') return json({ ok: false, error: 'method_not_allowed' }, 405, { Allow: 'GET' });
+      if (!env.CERT_SECRET) return json({ ok: false, error: 'unavailable' }, 503);
+      return json({ ok: true, ...(await startPaper(env)) });
+    }
+    if (url.pathname === '/api/check/submit') {
+      if (request.method !== 'POST') return json({ ok: false, error: 'method_not_allowed' }, 405, { Allow: 'POST' });
+      return handleSubmit(request, env);
+    }
+    if (url.pathname === '/api/verify') {
+      if (request.method !== 'GET') return json({ ok: false, error: 'method_not_allowed' }, 405, { Allow: 'GET' });
+      if (!env.CERT_SECRET) return json({ ok: false, error: 'unavailable' }, 503);
+      return json({ ok: true, ...(await verifyCertificate(env, url.searchParams.get('c'))) });
+    }
     if (url.pathname.startsWith('/api/')) {
       return json({ ok: false, error: 'not_found' }, 404);
     }
@@ -29,6 +51,36 @@ export default {
     await deleteOldMessages(env);
   },
 };
+
+export async function handleSubmit(request, env) {
+  const origin = request.headers.get('Origin');
+  if (!origin || !listVar(env.ALLOWED_ORIGINS).includes(origin)) return json({ ok: false, error: 'bad_origin' }, 403);
+  if (!env.CERT_SECRET) return json({ ok: false, error: 'unavailable' }, 503);
+  const length = Number(request.headers.get('Content-Length') || '0');
+  if (length > CHECK_BODY_MAX_BYTES) return json({ ok: false, error: 'too_large' }, 413);
+
+  let body;
+  try {
+    const raw = await request.text();
+    if (raw.length > CHECK_BODY_MAX_BYTES) return json({ ok: false, error: 'too_large' }, 413);
+    body = JSON.parse(raw);
+  } catch {
+    return json({ ok: false, error: 'bad_request' }, 400);
+  }
+
+  // A bot check on every submission stops anyone guessing answers by sending thousands of papers.
+  const token = text(body.turnstile);
+  if (!token) return json({ ok: false, error: 'bot_check_missing' }, 400);
+  if (!(await verifyTurnstile(token, request, env, 'check'))) return json({ ok: false, error: 'bot_check_failed' }, 403);
+
+  const paper = await readPaper(env, body.paper);
+  if (!paper) return json({ ok: false, error: 'paper_expired' }, 400);
+
+  const result = grade(paper.ids, body.answers);
+  const out = { ok: true, ...result };
+  if (result.passed) out.certificate = await issueCertificate(env);
+  return json(out);
+}
 
 export async function handleContact(request, env) {
   const wantsHtml = (request.headers.get('Accept') || '').includes('text/html');
@@ -57,7 +109,7 @@ export async function handleContact(request, env) {
   // 4. Turnstile bot check, verified on the server.
   const token = text(form.get('cf-turnstile-response'));
   if (!token) return fail('bot_check_missing');
-  const human = await verifyTurnstile(token, request, env);
+  const human = await verifyTurnstile(token, request, env, 'contact');
   if (!human) return fail('bot_check_failed', 403);
 
   // 5. Validate the fields.
@@ -83,7 +135,7 @@ export async function handleContact(request, env) {
   return respond(wantsHtml, true, 'sent', 200);
 }
 
-export async function verifyTurnstile(token, request, env) {
+export async function verifyTurnstile(token, request, env, action = 'contact') {
   if (!env.TURNSTILE_SECRET) {
     console.error('TURNSTILE_SECRET is not set');
     return false;
@@ -102,7 +154,7 @@ export async function verifyTurnstile(token, request, env) {
     if (!result.success) return false;
     const hostnames = listVar(env.TURNSTILE_HOSTNAMES);
     if (hostnames.length && !hostnames.includes(result.hostname)) return false;
-    if (env.TURNSTILE_HOSTNAMES && result.action && result.action !== 'contact') return false;
+    if (env.TURNSTILE_HOSTNAMES && result.action && result.action !== action) return false;
     return true;
   } catch (err) {
     console.error('Turnstile check failed', err && err.message);

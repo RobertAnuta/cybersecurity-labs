@@ -1,0 +1,23 @@
+name: Check Twice monthly ZAP scan
+# OWASP ZAP baseline scan of the live site. It only looks, it does not attack.
+# Results are kept in one GitHub issue that the action updates each month.
+on:
+  schedule:
+    - cron: '23 4 2 * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+jobs:
+  zap:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: ZAP baseline scan
+        uses: zaproxy/action-baseline@v0.14.0
+        with:
+          target: https://checktwice.co.uk
+          token: ${{ secrets.GITHUB_TOKEN }}
+          issue_title: 'Check Twice: monthly ZAP baseline scan'
+          artifact_name: zap-check-twice
+          fail_action: false

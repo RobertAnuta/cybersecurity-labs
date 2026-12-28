@@ -23,7 +23,7 @@ def crumbs(url, title):
     parts = url[len(SITE):].strip('/').split('/')
     if parts == ['']:
         return None
-    names = {'articles': 'Articles', 'report': 'Report', 'learn': 'Learn', 'library': 'Scam Library', 'toolkit': 'Toolkit', 'contact': 'Contact'}
+    names = {'articles': 'Articles', 'report': 'Report', 'learn': 'Learn', 'library': 'Scam Library', 'toolkit': 'Toolkit', 'contact': 'Feedback', 'for-business': 'For business owners', 'verify': 'Verify a certificate'}
     items = [{'@type': 'ListItem', 'position': 1, 'name': 'Home', 'item': SITE + '/'}]
     for i, p in enumerate(parts, 2):
         u = SITE + '/' + '/'.join(parts[:i - 1]) + '/'
@@ -112,3 +112,8 @@ Disallow: /api/
 Sitemap: {SITE}/sitemap.xml
 ''')
 print(f'pages: {len(pages)}, in sitemap: {len(sitemap)}')
+
+# Guard: a stray noindex tag hid the privacy page for a week after launch. Stop the build if one appears again.
+stray = [p.relative_to(ROOT).as_posix() for p in pages if p.name == 'index.html' and 'name="robots" content="noindex"' in p.read_text()]
+if stray:
+    raise SystemExit('noindex found on: ' + ', '.join(stray))

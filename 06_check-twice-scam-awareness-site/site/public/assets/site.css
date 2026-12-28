@@ -529,3 +529,62 @@ a.ln-card:hover{border-color:var(--green)}
 @keyframes ct-wait{to{transform:scaleX(1)}}
 @media (prefers-reduced-motion:reduce){.ln-next.is-waiting::after{animation:none;display:none}}
 @media print{.linkbar{display:none!important}}
+/* Final check */
+.fc{max-width:780px}
+.fc [tabindex="-1"]:focus{outline:none}
+.fc-facts{list-style:none;margin:18px 0;padding:0;display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.fc-facts li{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:grid;gap:4px}
+.fc-facts span{color:var(--muted);font-size:15px}
+.fc .fine{text-align:left}
+.fc-prev{margin-top:18px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.fc-prev p{margin:0}
+.fc-q{border:2px solid var(--line);border-radius:16px;padding:18px;margin:0 0 16px;background:var(--bg)}
+.fc-q legend{font-weight:700;font-size:18px;line-height:1.4;padding:0 6px;margin:0 0 10px}
+.fc-n{display:block;color:var(--green);font-size:13px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px}
+.fc-opt{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border:2px solid var(--line);border-radius:12px;margin:8px 0 0;cursor:pointer;line-height:1.4}
+.fc-opt:hover{border-color:var(--green)}
+.fc-opt:has(input:checked){border-color:var(--green);background:var(--soft)}
+.fc-opt input{margin-top:3px;width:20px;height:20px;accent-color:var(--green);flex:none}
+.fc-bot{margin:8px 0 16px}
+.fc-topics{margin:8px 0 20px;padding-left:20px}
+.fc-topics li{margin:6px 0}
+.fc-name input{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:12px 14px}
+.fc-name input:focus-visible,.verify-form input:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+.fc-cert{margin:22px 0;padding:clamp(22px,4vw,40px);border-radius:18px;background:#fff;color:#0F172A;text-align:center;border:6px double #0369A1}
+.fc-cert p{margin:6px 0}
+.fc-cert-brand{font:700 30px/1 "Barlow Condensed","Arial Narrow",sans-serif;letter-spacing:.04em}
+.fc-cert-brand .twice{color:#0369A1}
+.fc-cert-kicker{text-transform:uppercase;letter-spacing:.16em;font-size:13px;color:#475569}
+.fc-cert-name{font:400 clamp(28px,4.5vw,40px)/1.2 "Gloock",Georgia,serif;margin:14px 0 4px!important}
+.fc-cert-meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:18px 0 8px;text-align:left}
+.fc-cert-meta div{border-top:1px solid #CBD5E1;padding-top:8px}
+.fc-cert-meta dt{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:#475569}
+.fc-cert-meta dd{margin:2px 0 0;font-weight:700}
+.fc-code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:14px;overflow-wrap:anywhere}
+.fc-cert-check{font-size:14px;color:#475569}
+.fc-cert-check a{color:#0369A1}
+/* Final check card on the Learn page */
+.final-cta{margin-top:22px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;border-color:var(--green)}
+.final-cta h2{margin:0 0 6px}
+.final-cta p{margin:0}
+/* Certificate check */
+.verify-form{display:grid;gap:10px;margin:18px 0}
+.verify-form input{width:100%;font:600 17px/1.3 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:12px 14px;text-transform:uppercase}
+.verify-form .btn{justify-self:start}
+.verify-card{margin:0 0 24px;border-width:3px}
+.verify-card h2{margin:0 0 8px}
+.verify-card p{margin:4px 0}
+.verify-card.is-ok{border-color:var(--ok)}
+.verify-card.is-ok h2::before{content:"✓ ";color:var(--ok)}
+.verify-card.is-old{border-color:var(--amber,#F59E0B)}
+.verify-card.is-bad{border-color:var(--danger)}
+/* Business owners band on the home page */
+.owners .wrap{display:flex;flex-wrap:wrap;gap:18px 32px;align-items:center;justify-content:space-between}
+.owners p{margin:0;max-width:640px}
+@media print{
+  body:has(.fc-cert:not([hidden])) .top,body:has(.fc-cert:not([hidden])) footer,body:has(.fc-cert:not([hidden])) .nocookie{display:none!important}
+  .fc [data-view="result"] > :not([data-pass]),.fc .no-print{display:none!important}
+  .fc-cert{border-color:#0369A1;margin:0;break-inside:avoid}
+}
+.fc-q legend{float:left;width:100%;padding:0}
+.fc-q legend + *{clear:both}
