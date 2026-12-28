@@ -25,6 +25,8 @@ The [Security Awareness Training](../05_security-awareness-training-platform/) p
 
 The method taught everywhere is S.A.F.E.: Stop, Ask, Find out, Expose it.
 
+The audience has no IT background, so every technical term or acronym (NCSC, phishing, 2-step verification, ransomware and about 70 more) gets a dotted underline the first time it appears on a page. Pointing at it, focusing it with the keyboard or tapping it shows a one-line explanation, and screen readers hear the same text.
+
 Some scenarios contain a fake button or link ("Open shared document", "Approve" on a sign-in request). Clicking it shows a short banner: "Caught. This was the trap." I first wrote "You've been hacked", then changed it, because a visitor could think their own device had been compromised. People remember a mistake they made more than a warning they read.
 
 ## How it is built

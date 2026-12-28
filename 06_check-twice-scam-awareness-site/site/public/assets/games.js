@@ -289,6 +289,20 @@
   let index = 0;
   const answers = {};
   const picked = {};
+  const verdicts = {};
+  const GOOD_LINES = [
+    "Good catch. You're unhookable on this one.",
+    'Caught it! The scammer goes home empty-handed.',
+    'Spot on. You checked twice, and it shows.',
+    "Nice. That one didn't stand a chance.",
+  ];
+  const BAD_LINES = [
+    'Hooked! Easy to fall for, and exactly what scammers count on.',
+    'Alarm bells! This is the click criminals were hoping for.',
+    'Ouch. Better to learn it here than with real money.',
+    'The scammer wins this round. Here is how to win the next one.',
+  ];
+  const pickLine = (list) => list[Math.floor(Math.random() * list.length)];
 
   const BASE = (dialog && dialog.dataset.base) || '';
   const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -308,7 +322,7 @@
           ${g.options.map((o, i) => `<button type="button" class="btn ${answered ? (o.correct ? 'is-right' : (picked[g.id] === i ? 'ghost is-wrong' : 'ghost')) : 'ghost'}" data-opt="${i}" ${answered ? 'disabled' : ''}>${esc(o.text)}</button>`).join('')}
         </div>
         <div class="g-reveal" ${answered ? '' : 'hidden'} tabindex="-1">
-          <p class="verdict g-verdict ${answered === 'right' ? 'good' : ''}">${answered === 'right' ? 'Good catch. You\'re unhookable on this one.' : (g.wrong || 'Easy to fall for, and that is exactly what scammers count on.')}</p>
+          <p class="verdict g-verdict ${answered === 'right' ? 'good' : ''}">${answered === 'right' ? (verdicts[g.id] ||= pickLine(GOOD_LINES)) : (g.wrong || (verdicts[g.id] ||= pickLine(BAD_LINES)))}</p>
           <ol class="clues">${g.clues.map((c) => `<li>${c}</li>`).join('')}</ol>
           <p class="g-move"><b>The S.A.F.E. move:</b> ${g.move}</p>
           <details class="g-more g-real"><summary class="g-h">${g.realTitle || 'What really happened'}</summary><p>${g.real}</p><p class="g-src">${g.sources.map(([t, u]) => `<a href="${u}" target="_blank" rel="noopener noreferrer">${t}</a>`).join(' · ')}</p></details>
@@ -378,6 +392,7 @@
     if (e.target.closest('[data-restart]')) {
       Object.keys(answers).forEach((k) => delete answers[k]);
       Object.keys(picked).forEach((k) => delete picked[k]);
+      Object.keys(verdicts).forEach((k) => delete verdicts[k]);
       go(0);
     }
   });

@@ -9,6 +9,21 @@
   const bar = root.querySelector('.ln-fill');
   const label = root.querySelector('.ln-count');
   const passMark = Number(root.dataset.pass || 4);
+  const RIGHT_LINES = [
+    'Good call.',
+    'Spot on. Scammer foiled.',
+    "Nicely done. That's checking twice.",
+    'Exactly right. No hook, no catch.',
+    "Sharp eyes. That's the one.",
+  ];
+  const WRONG_LINES = [
+    "Hooked! The best answer is highlighted. That's why we practise here, not with real money.",
+    'Alarm bells! That is the move criminals are hoping for. The safer answer is highlighted.',
+    'Ouch, the scammer wins this round. Have a look at the highlighted answer.',
+    'Not this time. Even careful people fall for this one. The best answer is highlighted.',
+    'Close, but a scammer would be rubbing their hands. The safer answer is highlighted.',
+  ];
+  const pickLine = (list) => list[Math.floor(Math.random() * list.length)];
   let at = 0;
   let passed = false;
 
@@ -95,7 +110,7 @@
         b.classList.toggle('is-wrong', b === btn && !right);
       });
       const fb = box.parentElement.querySelector('.ln-fb');
-      fb.querySelector('.ln-verdict').textContent = right ? 'Good call.' : 'Not quite. The best answer is highlighted. Easy to do, and exactly what criminals count on.';
+      fb.querySelector('.ln-verdict').textContent = pickLine(right ? RIGHT_LINES : WRONG_LINES);
       fb.classList.toggle('good', right);
       fb.classList.add('show');
       fb.focus();

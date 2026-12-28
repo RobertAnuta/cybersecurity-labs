@@ -129,3 +129,194 @@ document.documentElement.classList.add('js');
   new MutationObserver((list) => list.forEach((r) => r.addedNodes.forEach((n) => { if (n.nodeType === 1) { if (n.matches('.mailx')) enhance(n); run(n); } })))
     .observe(document.body, { childList: true, subtree: true });
 })();
+
+// Plain-English glossary. The first time a term appears on a page it gets a dotted underline;
+// pointing at it, focusing it with the keyboard or tapping it shows a short explanation.
+// Nothing is stored or sent. Terms are matched in the page text after it loads.
+(() => {
+  // [pattern, title, explanation]. Patterns ending in /i are case-insensitive; the rest must match exactly.
+  const TERMS = [
+    ['NCSC', 'NCSC', 'National Cyber Security Centre: the UK government\'s official body for cyber security advice.'],
+    ['ICO', 'ICO', 'Information Commissioner\'s Office: the UK regulator for data protection. Businesses report serious personal data breaches to it.'],
+    ['FCA', 'FCA', 'Financial Conduct Authority: the UK regulator for banks and financial firms.'],
+    ['HMRC', 'HMRC', 'HM Revenue and Customs: the UK tax office. Scammers often pretend to be HMRC.'],
+    ['PSNI', 'PSNI', 'Police Service of Northern Ireland.'],
+    ['UK GDPR|GDPR', 'UK GDPR', 'The UK\'s main data protection law. It sets rules for how organisations use information about people.'],
+    ['OWASP', 'OWASP', 'Open Worldwide Application Security Project: a non-profit that publishes well-known lists of the biggest security risks in software.'],
+    ['LLM', 'LLM', 'Large language model: the type of AI behind chatbots such as ChatGPT, Copilot or Gemini.'],
+    ['MFA', 'MFA', 'Multi-factor authentication: signing in needs your password plus something else, such as a code or a tap on your phone.'],
+    ['2SV|2-step verification|two-step verification/i', '2-step verification', 'A second check when you sign in, such as a code or an app approval, so a stolen password alone is not enough.'],
+    ['SPF', 'SPF', 'Sender Policy Framework: a setting on your web address that tells other email systems which servers may send email for you.'],
+    ['DKIM', 'DKIM', 'DomainKeys Identified Mail: a digital signature on your emails that proves they really came from your business.'],
+    ['DMARC', 'DMARC', 'A setting that tells other email systems what to do with emails that pretend to come from your web address, such as block them.'],
+    ['AI', 'AI', 'Artificial intelligence: computer tools that write text, answer questions or copy voices and faces.'],
+    ['IT', 'IT', 'Information technology: computers, phones, email and the people who look after them.'],
+    ['CEO fraud/i', 'CEO fraud', 'A scam where criminals pretend to be the boss to make someone send money or information quickly.'],
+    ['CEO', 'CEO', 'Chief executive officer: the person in charge of a company.'],
+    ['HR', 'HR', 'Human resources: the people who handle staff matters such as pay, contracts and sickness.'],
+    ['PIN', 'PIN', 'Personal identification number: a short secret number, like the one for your bank card.'],
+    ['USB stick|USB/i', 'USB stick', 'A small plug-in device for storing files. One you find could carry harmful software.'],
+    ['IP address/i', 'IP address', 'The number that identifies an internet connection, a bit like a postal address for your device.'],
+    ['URL', 'URL', 'A web address, such as checktwice.co.uk.'],
+    ['PDF', 'PDF', 'A common type of document file that looks the same on any device.'],
+    ['CSV', 'CSV', 'A simple spreadsheet file that opens in Excel, Google Sheets or Numbers.'],
+    ['BSL|British Sign Language', 'British Sign Language', 'The sign language used by many Deaf people in the UK.'],
+    ['QR codes?/i', 'QR code', 'A square barcode you scan with your phone camera. It opens a web address you cannot see until you scan it.'],
+    ['phishing/i', 'Phishing', 'A message pretending to be from someone you trust, sent to trick you into clicking, paying or sharing details.'],
+    ['quishing/i', 'Quishing', 'Phishing that uses a QR code instead of a link.'],
+    ['social engineering/i', 'Social engineering', 'Tricking people, rather than breaking into computers, by using pressure, trust or curiosity.'],
+    ['payment diversion/i', 'Payment diversion', 'A scam where criminals get you to pay a real bill into their account, usually by faking new bank details.'],
+    ['invoice and mandate fraud|invoice fraud|mandate fraud/i', 'Invoice and mandate fraud', 'Criminals pretend to be a supplier or customer and get payments sent to their own account.'],
+    ['ransomware/i', 'Ransomware', 'Harmful software that locks your files and demands payment to unlock them.'],
+    ['malware|malicious software/i', 'Malware', 'Harmful software that can steal information, spy on you or damage files.'],
+    ['deepfakes?/i', 'Deepfake', 'A fake video, photo or voice recording made with AI to look or sound like a real person.'],
+    ['voice cloning/i', 'Voice cloning', 'Using AI to copy someone\'s voice from a short recording.'],
+    ['passkeys?/i', 'Passkey', 'A newer way to sign in using your phone or computer\'s fingerprint, face or PIN instead of a password. It cannot be phished.'],
+    ['password managers?/i', 'Password manager', 'An app that creates and remembers strong, different passwords for all your accounts.'],
+    ['authenticator apps?/i', 'Authenticator app', 'A phone app that shows a sign-in code or asks you to approve sign-ins.'],
+    ['push bombing/i', 'Push bombing', 'Sending sign-in approval requests again and again, hoping you approve one just to make them stop.'],
+    ['number matching/i', 'Number matching', 'A sign-in check where you type the number shown on screen into your phone, so you cannot approve a request by accident.'],
+    ['phishing-resistant/i', 'Phishing-resistant', 'A sign-in method, such as a passkey, that does not work on a fake website even if you are tricked.'],
+    ['least privilege/i', 'Least privilege', 'Giving each person only the access they need for their job, and no more.'],
+    ['admin rights/i', 'Admin rights', 'Full control of a computer or account, including installing software and changing settings.'],
+    ['patching/i', 'Patching', 'Installing software updates that fix security problems.'],
+    ['endpoint protection/i', 'Endpoint protection', 'Security software on laptops and phones that spots and blocks harmful software.'],
+    ['immutable backups?/i', 'Immutable backup', 'A backup that cannot be changed or deleted for a set time, so ransomware cannot wipe it.'],
+    ['offline backups?/i', 'Offline backup', 'A copy of your files kept disconnected from your network, for example on a drive in a drawer.'],
+    ['remote lock and wipe/i', 'Remote lock and wipe', 'Locking or erasing a lost phone or laptop from another device.'],
+    ['encrypt(?:ed|ion)? devices|encrypt(?:ed|ion)?/i', 'Encryption', 'Scrambling information so only someone with the right key or password can read it.'],
+    ['syncing|synced|sync/i', 'Syncing', 'Keeping the same files on several devices. If a file is deleted or locked on one, the change copies to the others.'],
+    ['backups?/i', 'Backup', 'A separate copy of your files you can restore if the originals are lost, deleted or locked.'],
+    ['data breach/i', 'Data breach', 'When information about people is lost, stolen or seen by someone who should not see it.'],
+    ['personal data/i', 'Personal data', 'Any information about a person who can be identified, such as a name, email address or phone number.'],
+    ['prompt injection/i', 'Prompt injection', 'Hidden instructions written into a document or web page to trick an AI tool into doing something you did not ask for.'],
+    ['chatbots?/i', 'Chatbot', 'An AI tool you type questions into, such as ChatGPT, Copilot or Gemini.'],
+    ['pop-ups?/i', 'Pop-up', 'A small window that suddenly appears over a web page.'],
+    ['browser/i', 'Browser', 'The app you use to visit websites, such as Chrome, Safari or Edge.'],
+    ['recovery email|recovery details/i', 'Recovery details', 'The backup email address or phone number used to get back into an account if you are locked out.'],
+    ['help desks?/i', 'Help desk', 'The IT support team people contact when they are locked out or have a problem.'],
+    ['Report Fraud', 'Report Fraud', 'The UK police service for reporting fraud and cyber crime in England, Wales and Northern Ireland. It replaced Action Fraud in December 2025.'],
+    ['Action Fraud', 'Action Fraud', 'The old name of Report Fraud, the UK fraud reporting service.'],
+    ['7726', '7726', 'A free UK number you can forward suspicious text messages to. It spells SPAM on a phone keypad.'],
+    ['159', '159', 'A UK phone number that connects you safely to most banks if you think you are being scammed.'],
+    ['Relay UK', 'Relay UK', 'A free service that lets people who are deaf or have a speech difficulty make phone calls by typing.'],
+    ['textphone/i', 'Textphone', 'A phone that sends and receives typed messages, used by some deaf people.'],
+    ['SignVideo', 'SignVideo', 'A service that connects British Sign Language users to an interpreter by video.'],
+    ['content version/i', 'Content version', 'Which edition of the Check Twice training you took. It goes up when the training changes in a way that matters.'],
+    ['Turnstile', 'Turnstile', 'A quick, private check from Cloudflare that tells people apart from automated bots, usually without a puzzle.'],
+    ['Cloudflare', 'Cloudflare', 'The company that hosts and protects this website.'],
+    ['web address/i', 'Web address', 'The address of a website, such as checktwice.co.uk. Check it before you trust a page.'],
+    ['legitimate interests/i', 'Legitimate interests', 'A lawful reason, under UK data protection law, to use information when it is needed and the impact on people is low.'],
+  ];
+  const SKIP = 'a, button, label, input, textarea, select, option, script, style, code, h1, .term, .mx-head, .fc-cert, .crumb, svg, [aria-hidden="true"], .vh, .no-gloss';
+  const compiled = TERMS.map(([pat, title, text], i) => {
+    const ci = pat.endsWith('/i');
+    const body = ci ? pat.slice(0, -2) : pat;
+    return { re: new RegExp(`(^|[^\\w@.,£$/-])(${body})(?![\\w-])`, ci ? 'i' : ''), title, text, key: title, i };
+  });
+
+  let tip;
+  let defs;
+  let count = 0;
+  function ensure() {
+    if (tip) return;
+    tip = document.createElement('div');
+    tip.className = 'gloss-tip';
+    tip.setAttribute('role', 'tooltip');
+    tip.hidden = true;
+    document.body.appendChild(tip);
+    defs = document.createElement('div');
+    defs.hidden = true;
+    document.body.appendChild(defs);
+  }
+  function show(el) {
+    const t = compiled[Number(el.dataset.term)];
+    tip.innerHTML = '';
+    const b = document.createElement('b'); b.textContent = t.title;
+    const p = document.createElement('span'); p.textContent = t.text;
+    tip.append(b, p);
+    tip.hidden = false;
+    const r = el.getBoundingClientRect();
+    const w = Math.min(320, window.innerWidth - 24);
+    tip.style.width = `${w}px`;
+    const left = Math.max(12, Math.min(r.left + r.width / 2 - w / 2, window.innerWidth - w - 12));
+    tip.style.left = `${left}px`;
+    const below = r.bottom + 8;
+    const h = tip.offsetHeight;
+    tip.style.top = `${below + h > window.innerHeight - 8 ? Math.max(8, r.top - h - 8) : below}px`;
+    el.setAttribute('aria-expanded', 'true');
+    current = el;
+  }
+  let current = null;
+  function hide() {
+    if (!tip || tip.hidden) return;
+    tip.hidden = true;
+    if (current) current.setAttribute('aria-expanded', 'false');
+    current = null;
+  }
+
+  function apply(root, used) {
+    if (!root) return;
+    ensure();
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+      acceptNode(n) {
+        if (!n.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
+        const p = n.parentElement;
+        if (!p || p.closest(SKIP)) return NodeFilter.FILTER_REJECT;
+        return NodeFilter.FILTER_ACCEPT;
+      },
+    });
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    while (nodes.length) {
+      const node = nodes.shift();
+      const text = node.nodeValue;
+      let best = null;
+      compiled.forEach((t) => {
+        if (used.has(t.key)) return;
+        const m = t.re.exec(text);
+        if (m && (!best || m.index + m[1].length < best.at)) best = { t, at: m.index + m[1].length, len: m[2].length };
+      });
+      if (!best) continue;
+      used.add(best.t.key);
+      const hit = node.splitText(best.at);
+      const rest = hit.splitText(best.len);
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'term';
+      btn.dataset.term = String(best.t.i);
+      btn.textContent = hit.nodeValue;
+      btn.setAttribute('aria-expanded', 'false');
+      const d = document.createElement('span');
+      d.id = `gloss-${(count += 1)}`;
+      d.textContent = `${best.t.title}: ${best.t.text}`;
+      defs.appendChild(d);
+      btn.setAttribute('aria-describedby', d.id);
+      hit.replaceWith(btn);
+      // The same text can hold more terms after this one
+      if (rest.nodeValue.trim()) nodes.unshift(rest);
+    }
+  }
+
+  const pageUsed = new Set();
+  const main = document.querySelector('main');
+  apply(main, pageUsed);
+
+  // Content that appears later: game challenges get their own set, so each challenge explains its own terms.
+  new MutationObserver((list) => list.forEach((r) => r.addedNodes.forEach((n) => {
+    if (n.nodeType !== 1 || n.closest('.term')) return;
+    if (n.closest('dialog')) apply(n, new Set());
+    else if (main && main.contains(n)) apply(n, pageUsed);
+  }))).observe(document.body, { childList: true, subtree: true });
+
+  document.addEventListener('mouseover', (e) => { const t = e.target.closest('.term'); if (t) show(t); });
+  document.addEventListener('mouseout', (e) => { const t = e.target.closest('.term'); if (t && !t.contains(e.relatedTarget) && document.activeElement !== t) hide(); });
+  document.addEventListener('focusin', (e) => { const t = e.target.closest('.term'); if (t) show(t); else hide(); });
+  document.addEventListener('click', (e) => {
+    const t = e.target.closest('.term');
+    if (t) { if (current === t && !tip.hidden) hide(); else show(t); return; }
+    hide();
+  });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') hide(); });
+  window.addEventListener('scroll', hide, { passive: true });
+})();
