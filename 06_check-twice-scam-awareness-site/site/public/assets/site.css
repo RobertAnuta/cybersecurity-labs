@@ -768,3 +768,7 @@ button.term:focus-visible{outline:3px solid var(--focus);outline-offset:2px;bord
 .method.method-2>div:not(:last-child)::after{left:30px;bottom:-32px;width:28px;height:30px;transform:rotate(90deg)}
 .method>div{padding-top:30px}
 @media (max-width:860px){.method>div{display:grid;grid-template-columns:auto 1fr;column-gap:16px;align-items:center;padding:28px 16px 16px}.method strong{margin:0}.method p{grid-column:1/-1;margin-top:6px}}
+/* S.A.F.E.: just "Step 1", and centred text when the cards are stacked */
+.method>div::before{content:"Step " counter(safe)}
+@media (max-width:860px){.method:not(.method-2)>div{display:block;text-align:center;padding:18px 20px 20px}.method:not(.method-2)>div::before{position:static;display:block;margin:0 0 6px}.method:not(.method-2) p{margin-top:8px}.method:not(.method-2)>div:not(:last-child)::after{left:50%;transform:translateX(-50%) rotate(90deg)}}
+.method.method-2>div{display:block;text-align:center;padding:18px 20px 20px}.method.method-2>div::before{position:static;display:block;margin:0 0 6px}.method.method-2 p{margin-top:8px}.method.method-2>div:not(:last-child)::after{left:50%;transform:translateX(-50%) rotate(90deg)}
