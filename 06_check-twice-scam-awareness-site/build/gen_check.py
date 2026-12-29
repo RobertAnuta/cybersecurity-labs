@@ -167,8 +167,8 @@ VERIFY = '''<main class="band" id="content">
 BUSINESS = '''<main class="band" id="content">
   <div class="wrap prose">
     <p class="eyebrow">For business owners</p>
-    <h1>Train your team in an afternoon. Keep the proof.</h1>
-    <p class="lead">Free scam-awareness training for UK small businesses, with a final check and a certificate for everyone who passes. No accounts, no sign-up, and your team's details never leave your business.</p>
+    <h1>Train your team in about an hour. Keep the proof.</h1>
+    <p class="lead">Free scam-awareness training for UK small businesses: six short modules with hands-on simulations, then a final check and a certificate for everyone who passes. No accounts, no sign-up, and your team's details never leave your business.</p>
     <div class="actions">
       <a class="btn" href="../learn/">Send your team here</a>
       <a class="btn ghost" href="../verify/">Check a certificate</a>
@@ -181,8 +181,8 @@ BUSINESS = '''<main class="band" id="content">
     <h2>How it works</h2>
     <ol class="q3">
       <li><b>Send your team the link</b><span>checktwice.co.uk/learn works on any phone or computer. Nobody needs an account.</span></li>
-      <li><b>They do six short modules</b><span>12 to 15 minutes each, built on real cases. One a week, or all in one afternoon.</span></li>
-      <li><b>They take the final check</b><span>10 questions picked at random, 80% to pass, 2 attempts.</span></li>
+      <li><b>They do six short modules</b><span>About 12 minutes each, built on real cases, with hands-on simulations. One a week, or all in about an hour. Their place is kept in their browser.</span></li>
+      <li><b>They take the final check</b><span>It opens once all six modules are done. 10 questions picked at random, 80% to pass, 2 attempts.</span></li>
       <li><b>They give you their certificate code</b><span>Each person who passes gets a code starting with CT-.</span></li>
       <li><b>You check the code and record it</b><span>Enter it at checktwice.co.uk/verify, then note it in your <a href="../toolkit/tracker/">training tracker</a>.</span></li>
     </ol>
@@ -203,7 +203,7 @@ BUSINESS = '''<main class="band" id="content">
     <h2>Do it again every year</h2>
     <p>Certificates are valid for 12 months, and scams change. When we update the training, the content version on new certificates goes up, so your record shows who has the latest version.</p>
     <div class="actions">
-      <a class="btn" href="../learn/">Start with Module 01</a>
+      <a class="btn" href="../learn/">Start the training</a>
       <a class="btn ghost" href="../toolkit/tracker/">Get the training tracker</a>
     </div>
   </div>
